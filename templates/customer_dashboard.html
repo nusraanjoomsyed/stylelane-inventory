@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Storefront | StyleLane Customer Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.15rem;
+  }
+  .product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    box-shadow: var(--shadow);
+  }
+  .product-meta {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .product-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Zara US Storefront</h1>
+    <p class="page-subtitle">Check real-time stock across US flagship locations and place instant orders.</p>
+  </div>
+</div>
+
+<div class="card mb-2">
+  <form method="GET" action="{{ url_for('customer_dashboard') }}" class="form-grid" style="align-items:end;">
+    <div class="form-group">
+      <label for="filter-q">Search Product / SKU</label>
+      <input id="filter-q" name="q" type="text" value="{{ search_query }}" placeholder="Wool Coat, Denim, ZARA-US...">
+    </div>
+    <div class="form-group">
+      <label for="filter-store">Store Location</label>
+      <select id="filter-store" name="store">
+        <option value="ALL" {% if selected_store == 'ALL' %}selected{% endif %}>All US Stores</option>
+        {% for st in stores %}
+          <option value="{{ st.store_id }}" {% if selected_store == st.store_id %}selected{% endif %}>
+            {{ st.store_name }} ({{ st.city }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="filter-section">Section</label>
+      <select id="filter-section" name="section">
+        <option value="ALL" {% if selected_section == 'ALL' %}selected{% endif %}>All Sections</option>
+        {% for sec in sections %}
+          <option value="{{ sec }}" {% if selected_section == sec %}selected{% endif %}>{{ sec }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display:flex; gap:0.5rem;">
+      <button type="submit" class="btn btn-primary" style="flex:1;">Apply Filter</button>
+      <a href="{{ url_for('customer_dashboard') }}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="product-grid">
+  {% for item in inventory %}
+    <div class="product-card">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <span class="product-meta">{{ item.section }} &bull; {{ item.category }}</span>
+          {% if item.stock_qty == 0 %}
+            <span class="badge badge-danger">Out of Stock</span>
+          {% elif item.stock_qty <= item.reorder_threshold %}
+            <span class="badge badge-warning">Only {{ item.stock_qty }} Left</span>
+          {% else %}
+            <span class="badge badge-success">{{ item.stock_qty }} In Stock</span>
+          {% endif %}
+        </div>
+        <h3 style="font-size:1.05rem; margin-top:0.45rem;">{{ item.product_name }}</h3>
+        <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:0.2rem;">
+          SKU: <code>{{ item.sku }}</code> &bull; {{ item.color }} &bull; Size {{ item.size }}
+        </div>
+        <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:0.3rem;">
+          Store: <strong>{{ item.store_name }}</strong>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:0.85rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.7rem;">
+          <span class="product-price num">{{ item.price_usd|inr }}</span>
+          <span style="font-size:0.76rem; color:var(--ink-muted);">Season {{ item.season }}</span>
+        </div>
+
+        {% if item.stock_qty > 0 %}
+          <form method="POST" action="{{ url_for('place_customer_order') }}" style="display:flex; gap:0.5rem;">
+            <input type="hidden" name="inventory_id" value="{{ item.inventory_id }}">
+            <input type="number" name="quantity" min="1" max="{{ item.stock_qty }}" value="1" style="width:74px;">
+            <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">Place Order</button>
+          </form>
+        {% else %}
+          <button type="button" class="btn btn-outline btn-sm" disabled style="width:100%; opacity:0.6;">Awaiting Restock</button>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="card" style="grid-column:1 / -1; text-align:center; padding:2.5rem;">
+      No Zara US products match your current filter.
+    </div>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <div class="card-header">
+    <h2 class="card-title">My Recent Orders</h2>
+    <span class="badge badge-neutral">{{ orders|length }} Orders</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Product</th>
+          <th>Store</th>
+          <th>Qty</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td><strong>{{ order.order_id }}</strong></td>
+            <td>{{ order.product_name }} <span style="color:var(--ink-muted); font-size:0.78rem;">({{ order.sku }})</span></td>
+            <td>{{ order.store_name }}</td>
+            <td>{{ order.quantity }}</td>
+            <td class="num"><strong>{{ order.total_amount|inr }}</strong></td>
+            <td><span class="badge badge-info">{{ order.status }}</span></td>
+            <td style="font-size:0.8rem; color:var(--ink-muted);">{{ order.created_at }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center; color:var(--ink-muted);">No orders placed yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

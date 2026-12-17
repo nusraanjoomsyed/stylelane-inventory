@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Vendor Portal | StyleLane Supply Chain{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Vendor Fulfillment Dashboard</h1>
+    <p class="page-subtitle">Manage store restock purchase orders, assign carrier tracking numbers, and trigger SNS dispatch notifications.</p>
+  </div>
+</div>
+
+<div class="grid grid-4 mb-2">
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <div class="kpi-label">Pending Restock Orders</div>
+      <span class="kpi-tag">Queue</span>
+    </div>
+    <div class="kpi-value" style="color:var(--warning-ink);">{{ pending_count }}</div>
+    <div class="kpi-sub">Awaiting dispatch</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <div class="kpi-label">In Transit Shipments</div>
+      <span class="kpi-tag">Transit</span>
+    </div>
+    <div class="kpi-value" style="color:var(--info-ink);">{{ in_transit_count }}</div>
+    <div class="kpi-sub">En route to flagship stores</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <div class="kpi-label">Delivered</div>
+      <span class="kpi-tag">Completed</span>
+    </div>
+    <div class="kpi-value" style="color:var(--success-ink);">{{ delivered_count }}</div>
+    <div class="kpi-sub">Confirmed by store managers</div>
+  </div>
+  <div class="kpi-card kpi-gold">
+    <div class="kpi-top">
+      <div class="kpi-label">Active Pipeline Value</div>
+      <span class="kpi-tag">INR</span>
+    </div>
+    <div class="kpi-value" style="font-size:1.55rem;">{{ total_pipeline_value|inr }}</div>
+    <div class="kpi-sub">Open replenishment orders</div>
+  </div>
+</div>
+
+<div class="card mb-2">
+  <div class="card-header">
+    <h2 class="card-title">Purchase Orders &amp; Shipment Dispatch</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Shipment ID</th>
+          <th>Destination Store</th>
+          <th>Product &amp; Qty</th>
+          <th>Current Status</th>
+          <th>Dispatch / Update Shipment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for shp in shipments %}
+          <tr>
+            <td>
+              <strong>{{ shp.shipment_id }}</strong>
+              <div style="font-size:0.76rem; color:var(--ink-muted);">Requested by {{ shp.requested_by }}</div>
+            </td>
+            <td>{{ shp.store_name }}<div style="font-size:0.76rem; color:var(--ink-muted);">{{ shp.store_id }}</div></td>
+            <td>
+              <strong>{{ shp.quantity }} units</strong> &mdash; {{ shp.product_name }}
+              <div style="font-size:0.76rem; color:var(--ink-muted);">
+                SKU: {{ shp.sku }} &bull; Est. Value: <strong class="num">{{ shp.estimated_value_inr|inr }}</strong>
+              </div>
+            </td>
+            <td>
+              {% if shp.status == 'Delivered' %}
+                <span class="badge badge-success">Delivered</span>
+              {% elif shp.status == 'In Transit' %}
+                <span class="badge badge-info">In Transit</span>
+              {% elif shp.status == 'Delayed' %}
+                <span class="badge badge-danger">Delayed</span>
+              {% else %}
+                <span class="badge badge-warning">{{ shp.status }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('vendor_update_shipment', shipment_id=shp.shipment_id) }}" style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                <select name="status" style="width:125px;">
+                  {% for st in shipment_statuses %}
+                    <option value="{{ st }}" {% if shp.status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <input name="carrier" value="{{ shp.carrier }}" placeholder="Carrier" style="width:135px;">
+                <input name="tracking_number" value="{{ shp.tracking_number }}" placeholder="Tracking #" style="width:155px;">
+                <input name="eta_date" type="date" value="{{ shp.eta_date }}" style="width:135px;">
+                <button type="submit" class="btn btn-primary btn-sm">Update &amp; Notify</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" style="text-align:center; color:var(--ink-muted);">No vendor restock shipments assigned.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Supplied Zara US SKU Reference</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Product Name</th>
+          <th>Store</th>
+          <th>Unit Price (&#8377;)</th>
+          <th>Current Stock</th>
+          <th>Threshold</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in inventory %}
+          <tr>
+            <td><strong>{{ item.sku }}</strong></td>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.store_name }}</td>
+            <td class="num"><strong>{{ item.price_usd|inr }}</strong></td>
+            <td class="num">{{ item.stock_qty }}</td>
+            <td class="num">{{ item.reorder_threshold }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

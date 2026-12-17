@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Store Manager | StyleLane Operations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Store Manager Operations</h1>
+    <p class="page-subtitle">Monitor store stock levels, trigger automated Amazon SNS restock alerts, and receive vendor shipments.</p>
+  </div>
+  <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+    <form method="GET" action="{{ url_for('manager_dashboard') }}" style="display:flex; gap:0.5rem;">
+      <select name="store" onchange="this.form.submit()">
+        <option value="ALL" {% if selected_store == 'ALL' %}selected{% endif %}>All Zara US Stores</option>
+        {% for st in stores %}
+          <option value="{{ st.store_id }}" {% if selected_store == st.store_id %}selected{% endif %}>
+            {{ st.store_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+    <a href="{{ url_for('reports') }}" class="btn btn-outline btn-sm">View Reports</a>
+  </div>
+</div>
+
+<div class="grid grid-4 mb-2">
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <div class="kpi-label">Managed SKUs</div>
+      <span class="kpi-tag">Catalog</span>
+    </div>
+    <div class="kpi-value">{{ inventory|length }}</div>
+    <div class="kpi-sub">Store filter: {{ selected_store }}</div>
+  </div>
+  <div class="kpi-card kpi-danger">
+    <div class="kpi-top">
+      <div class="kpi-label">Low / Critical Items</div>
+      <span class="kpi-tag">Alerts</span>
+    </div>
+    <div class="kpi-value" style="color:var(--danger-ink);">{{ low_stock_count }}</div>
+    <div class="kpi-sub">At or below threshold</div>
+  </div>
+  <div class="kpi-card kpi-gold">
+    <div class="kpi-top">
+      <div class="kpi-label">Incoming Shipments</div>
+      <span class="kpi-tag">Logistics</span>
+    </div>
+    <div class="kpi-value">{{ shipments|length }}</div>
+    <div class="kpi-sub">Vendor replenishment queue</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <div class="kpi-label">SNS Alert Records</div>
+      <span class="kpi-tag">Notifications</span>
+    </div>
+    <div class="kpi-value">{{ alerts|length }}</div>
+    <div class="kpi-sub">Automated &amp; manual triggers</div>
+  </div>
+</div>
+
+<div class="card mb-2">
+  <div class="card-header">
+    <h2 class="card-title">Store Inventory &amp; Automated SNS Thresholds</h2>
+    <input id="mgr-search" type="text" placeholder="Filter SKU or product..." onkeyup="filterTableRows('mgr-search', 'mgr-inv-table')" style="max-width:250px;">
+  </div>
+  <div class="table-wrap">
+    <table id="mgr-inv-table">
+      <thead>
+        <tr>
+          <th>SKU / Product</th>
+          <th>Store</th>
+          <th>Price (&#8377;)</th>
+          <th>Stock &amp; Min Threshold</th>
+          <th>Status</th>
+          <th>Request Vendor Restock</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in inventory %}
+          <tr>
+            <td>
+              <strong>{{ item.sku }}</strong> &mdash; {{ item.product_name }}
+              <div style="font-size:0.78rem; color:var(--ink-muted);">{{ item.section }} / {{ item.category }} &bull; {{ item.color }} ({{ item.size }})</div>
+            </td>
+            <td>{{ item.store_name }}</td>
+            <td class="num"><strong>{{ item.price_usd|inr }}</strong></td>
+            <td>
+              <form method="POST" action="{{ url_for('manager_adjust_stock') }}" style="display:flex; gap:0.35rem; align-items:center;">
+                <input type="hidden" name="inventory_id" value="{{ item.inventory_id }}">
+                <input type="hidden" name="return_store" value="{{ selected_store }}">
+                <input type="number" name="stock_qty" value="{{ item.stock_qty }}" min="0" style="width:68px;" title="Current Stock">
+                <input type="number" name="reorder_threshold" value="{{ item.reorder_threshold }}" min="1" style="width:68px;" title="Reorder Threshold">
+                <button type="submit" class="btn btn-outline btn-sm">Update</button>
+              </form>
+            </td>
+            <td>
+              {% if item.stock_qty <= item.reorder_threshold %}
+                <span class="badge badge-danger">Restock Needed</span>
+              {% else %}
+                <span class="badge badge-success">Healthy</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('manager_request_restock') }}" style="display:flex; gap:0.35rem; align-items:center;">
+                <input type="hidden" name="inventory_id" value="{{ item.inventory_id }}">
+                <input type="number" name="quantity" value="25" min="1" style="width:68px;">
+                <select name="vendor_id" style="width:130px;">
+                  {% for v in vendors %}
+                    <option value="{{ v.user_id }}">{{ v.vendor_name or v.name }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Order</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Incoming Shipments</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Shipment</th>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for shp in shipments %}
+            <tr>
+              <td>
+                <strong>{{ shp.shipment_id }}</strong>
+                <div style="font-size:0.76rem; color:var(--ink-muted);">{{ shp.carrier }} &bull; {{ shp.tracking_number }}</div>
+              </td>
+              <td>{{ shp.product_name }}<div style="font-size:0.76rem; color:var(--ink-muted);">ETA: {{ shp.eta_date }}</div></td>
+              <td>{{ shp.quantity }}</td>
+              <td>
+                {% if shp.status == 'Delivered' %}
+                  <span class="badge badge-success">Delivered</span>
+                {% elif shp.status == 'In Transit' %}
+                  <span class="badge badge-info">In Transit</span>
+                {% elif shp.status == 'Delayed' %}
+                  <span class="badge badge-danger">Delayed</span>
+                {% else %}
+                  <span class="badge badge-warning">{{ shp.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if shp.status != 'Delivered' %}
+                  <form method="POST" action="{{ url_for('manager_receive_shipment', shipment_id=shp.shipment_id) }}">
+                    <button type="submit" class="btn btn-accent btn-sm">Receive Stock</button>
+                  </form>
+                {% else %}
+                  <span style="font-size:0.78rem; color:var(--ink-muted);">Stocked</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" style="text-align:center; color:var(--ink-muted);">No shipments found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Add New Zara US SKU to Store</h2>
+    </div>
+    <form method="POST" action="{{ url_for('manager_add_sku') }}" class="form-grid">
+      <div class="form-group">
+        <label>SKU</label>
+        <input name="sku" required placeholder="ZARA-US-1099">
+      </div>
+      <div class="form-group">
+        <label>Product Name</label>
+        <input name="product_name" required placeholder="Double-Faced Trench Coat">
+      </div>
+      <div class="form-group">
+        <label>Store</label>
+        <select name="store_id" required>
+          {% for st in stores %}
+            <option value="{{ st.store_id }}" {% if selected_store == st.store_id %}selected{% endif %}>{{ st.store_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Section</label>
+        <select name="section">
+          <option>Woman</option>
+          <option>Man</option>
+          <option>TRF</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input name="category" value="Outerwear" required>
+      </div>
+      <div class="form-group">
+        <label>Color / Size</label>
+        <div style="display:flex; gap:0.4rem;">
+          <input name="color" value="Black" placeholder="Color">
+          <input name="size" value="M" placeholder="Size" style="width:70px;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Price (INR &#8377;)</label>
+        <input name="price_inr" type="number" step="0.01" value="1299.00" required>
+      </div>
+      <div class="form-group">
+        <label>Initial Stock / Min</label>
+        <div style="display:flex; gap:0.4rem;">
+          <input name="stock_qty" type="number" value="25" required>
+          <input name="reorder_threshold" type="number" value="10" required>
+        </div>
+      </div>
+      <div class="form-group" style="grid-column:1 / -1;">
+        <button type="submit" class="btn btn-primary">Save SKU to Inventory</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">
+    <h2 class="card-title">Amazon SNS Restock Alert Log</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Alert ID</th>
+          <th>SKU &amp; Store</th>
+          <th>Severity</th>
+          <th>Message</th>
+          <th>SNS Message ID</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for alert in alerts %}
+          <tr>
+            <td><strong>{{ alert.alert_id }}</strong></td>
+            <td>{{ alert.sku }} &bull; {{ alert.store_name }}</td>
+            <td>
+              <span class="badge {% if alert.severity == 'CRITICAL' %}badge-danger{% else %}badge-warning{% endif %}">{{ alert.severity }}</span>
+            </td>
+            <td style="font-size:0.84rem;">{{ alert.message }}</td>
+            <td><code>{{ alert.sns_message_id }}</code></td>
+            <td>
+              <span class="badge {% if alert.status == 'Resolved' %}badge-success{% else %}badge-neutral{% endif %}">{{ alert.status }}</span>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" style="text-align:center; color:var(--ink-muted);">No alerts recorded for this store.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
