@@ -1,0 +1,101 @@
+<article class="product-card">
+  <div class="product-media">
+    <a href="{{ url_for('product_detail', inventory_id=item.inventory_id) }}" style="display:block;width:100%;height:100%;">
+      <img
+        src="{{ item.primary_image }}"
+        alt="{{ item.product_name }}"
+        class="primary-img"
+        loading="lazy"
+        onerror="handleImgFallback(this, '{{ item.product_name|e }}')"
+      >
+      {% if item.hover_image and item.hover_image != item.primary_image %}
+        <img
+          src="{{ item.hover_image }}"
+          alt="{{ item.product_name }} alternate view"
+          class="hover-img"
+          loading="lazy"
+          onerror="this.style.display='none'"
+        >
+      {% endif %}
+    </a>
+
+    <div class="media-badges">
+      {% if item.original_price %}
+        <span class="media-badge sale">Sale</span>
+      {% elif 'New Arrivals' in item.collections %}
+        <span class="media-badge new">New</span>
+      {% elif 'Trending' in item.collections %}
+        <span class="media-badge">Trending</span>
+      {% elif 'Best Sellers' in item.collections %}
+        <span class="media-badge">Best Seller</span>
+      {% endif %}
+    </div>
+
+    {% set is_saved = item.inventory_id in wishlist_ids %}
+    <button
+      type="button"
+      class="wishlist-btn {% if is_saved %}saved{% endif %}"
+      onclick="toggleWishlistAjax(this, '{{ item.inventory_id }}')"
+      aria-label="Save {{ item.product_name }} to wishlist"
+      title="Save to Wishlist"
+    >
+      {{ '&#9829;'|safe if is_saved else '&#9825;'|safe }}
+    </button>
+  </div>
+
+  <div class="product-body">
+    <div>
+      <div class="product-cat-row">
+        <span>{{ item.section }} &bull; {{ item.category }}</span>
+        {% if item.stock_qty == 0 %}
+          <span class="badge badge-danger">Out of Stock</span>
+        {% elif item.stock_qty <= item.reorder_threshold %}
+          <span class="badge badge-warning">{{ item.stock_qty }} Left</span>
+        {% else %}
+          <span class="badge badge-success">In Stock</span>
+        {% endif %}
+      </div>
+
+      <a href="{{ url_for('product_detail', inventory_id=item.inventory_id) }}" class="product-title">
+        {{ item.product_name }}
+      </a>
+
+      <div class="product-price-row">
+        <span class="product-price num">{{ item.price_usd|inr }}</span>
+        {% if item.original_price %}
+          <span class="product-mrp num">{{ item.original_price|inr }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="product-meta-pills">
+      <div class="size-chips">
+        <span style="color:var(--ink-muted); font-weight:600;">Sizes:</span>
+        {% for sz in item.available_sizes[:4] %}
+          <span class="size-chip">{{ sz }}</span>
+        {% endfor %}
+      </div>
+      <div style="color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+        <strong style="color:var(--charcoal);">Colours:</strong> {{ item.available_colors|join(', ') }}
+      </div>
+      <div style="color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+        <strong style="color:var(--charcoal);">Store:</strong> {{ item.store_name }}
+      </div>
+    </div>
+
+    <div class="product-actions">
+      {% if item.stock_qty > 0 %}
+        <form method="POST" action="{{ url_for('add_to_cart') }}" style="display:flex;">
+          <input type="hidden" name="inventory_id" value="{{ item.inventory_id }}">
+          <input type="hidden" name="size" value="{{ item.size }}">
+          <input type="hidden" name="color" value="{{ item.color }}">
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Add to Cart</button>
+        </form>
+      {% else %}
+        <button type="button" class="btn btn-outline btn-sm" disabled style="opacity:0.55;">Unavailable</button>
+      {% endif %}
+      <a href="{{ url_for('product_detail', inventory_id=item.inventory_id) }}" class="btn btn-outline btn-sm">Details</a>
+    </div>
+  </div>
+</article>

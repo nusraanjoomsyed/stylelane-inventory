@@ -1,0 +1,99 @@
+<div class="card mb-2" style="padding:1.15rem 1.25rem;">
+  <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:1rem; padding-bottom:0.9rem; border-bottom:1px solid var(--border);">
+    <a href="{{ url_for(filter_endpoint, store=selected_store, q=search_query, sort=selected_sort) }}"
+       class="btn btn-sm {% if selected_category == 'ALL' %}btn-primary{% else %}btn-outline{% endif %}">
+      All Collections
+    </a>
+    {% for cat in storefront_categories %}
+      <a href="{{ url_for(filter_endpoint, category=cat, store=selected_store, q=search_query, sort=selected_sort) }}"
+         class="btn btn-sm {% if selected_category == cat %}btn-primary{% else %}btn-outline{% endif %}">
+        {{ cat }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <form method="GET" action="{{ url_for(filter_endpoint) }}" class="form-grid" style="align-items:end;">
+    <div class="form-group" style="grid-column: span 2;">
+      <label for="catalog-q">Search Products, SKUs, Colours</label>
+      <input id="catalog-q" name="q" type="text" value="{{ search_query }}" placeholder="Wool Coat, Jeans, Blazer, Kids, Sunglasses...">
+    </div>
+
+    <div class="form-group">
+      <label for="catalog-category">Category</label>
+      <select id="catalog-category" name="category">
+        <option value="ALL" {% if selected_category == 'ALL' %}selected{% endif %}>All Categories</option>
+        {% for cat in storefront_categories %}
+          <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="catalog-store">Store Location</label>
+      <select id="catalog-store" name="store">
+        <option value="ALL" {% if selected_store == 'ALL' %}selected{% endif %}>All Flagship Stores</option>
+        {% for st in stores %}
+          <option value="{{ st.store_id }}" {% if selected_store == st.store_id %}selected{% endif %}>
+            {{ st.store_name }} ({{ st.city }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="catalog-size">Size</label>
+      <select id="catalog-size" name="size">
+        <option value="ALL" {% if selected_size == 'ALL' %}selected{% endif %}>All Sizes</option>
+        {% for sz in all_sizes %}
+          <option value="{{ sz }}" {% if selected_size == sz %}selected{% endif %}>{{ sz }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="catalog-color">Colour</label>
+      <select id="catalog-color" name="color">
+        <option value="ALL" {% if selected_color == 'ALL' %}selected{% endif %}>All Colours</option>
+        {% for col in all_colors %}
+          <option value="{{ col }}" {% if selected_color == col %}selected{% endif %}>{{ col }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="catalog-price">Price Range (&#8377;)</label>
+      <select id="catalog-price" name="price">
+        <option value="ALL" {% if selected_price == 'ALL' %}selected{% endif %}>Any Price</option>
+        <option value="under_2000" {% if selected_price == 'under_2000' %}selected{% endif %}>Under &#8377;2,000</option>
+        <option value="2000_5000" {% if selected_price == '2000_5000' %}selected{% endif %}>&#8377;2,000 &ndash; &#8377;5,000</option>
+        <option value="5000_10000" {% if selected_price == '5000_10000' %}selected{% endif %}>&#8377;5,000 &ndash; &#8377;10,000</option>
+        <option value="above_10000" {% if selected_price == 'above_10000' %}selected{% endif %}>Above &#8377;10,000</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="catalog-avail">Availability</label>
+      <select id="catalog-avail" name="availability">
+        <option value="ALL" {% if selected_availability == 'ALL' %}selected{% endif %}>All Availability</option>
+        <option value="in_stock" {% if selected_availability == 'in_stock' %}selected{% endif %}>In Stock</option>
+        <option value="low_stock" {% if selected_availability == 'low_stock' %}selected{% endif %}>Low Stock Only</option>
+        <option value="out_of_stock" {% if selected_availability == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="catalog-sort">Sort By</label>
+      <select id="catalog-sort" name="sort" onchange="this.form.submit()">
+        <option value="popularity" {% if selected_sort == 'popularity' %}selected{% endif %}>Popularity</option>
+        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+        <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:0.5rem;">
+      <button type="submit" class="btn btn-primary" style="flex:1;">Apply</button>
+      <a href="{{ url_for(filter_endpoint) }}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+</div>

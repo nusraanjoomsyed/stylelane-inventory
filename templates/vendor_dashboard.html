@@ -126,7 +126,12 @@
         {% for item in inventory %}
           <tr>
             <td><strong>{{ item.sku }}</strong></td>
-            <td>{{ item.product_name }}</td>
+            <td>
+              <div style="display:flex; gap:0.65rem; align-items:center;">
+                <img src="{{ item.primary_image }}" alt="{{ item.product_name }}" class="thumb-sm" onerror="handleImgFallback(this, '{{ item.product_name|e }}')">
+                <a href="{{ url_for('product_detail', inventory_id=item.inventory_id) }}" style="font-weight:600; text-decoration:underline;">{{ item.product_name }}</a>
+              </div>
+            </td>
             <td>{{ item.store_name }}</td>
             <td class="num"><strong>{{ item.price_usd|inr }}</strong></td>
             <td class="num">{{ item.stock_qty }}</td>

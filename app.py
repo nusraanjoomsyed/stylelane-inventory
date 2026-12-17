@@ -20,6 +20,7 @@ from functools import wraps
 import io
 import json
 import os
+import secrets
 import urllib.request
 import uuid
 
@@ -34,6 +35,7 @@ from flask import (
     session,
     url_for,
 )
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 try:
@@ -54,7 +56,12 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 app = Flask(__name__, template_folder="templates")
-app.secret_key = os.environ.get("SECRET_KEY", "stylelane-dev-secret-change-in-production")
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
 
 AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
 USE_AWS = os.environ.get("USE_AWS", "false").lower() in ("1", "true", "yes")
@@ -155,14 +162,22 @@ def from_dynamo(value):
 # Sample Zara US Dataset & Initial Seed Data
 # ---------------------------------------------------------------------------
 
+def _seed_password(env_var):
+    """Return hashed password from environment variable or a secure random token."""
+    raw = os.environ.get(env_var)
+    if not raw:
+        raw = secrets.token_urlsafe(24)
+    return generate_password_hash(raw)
+
+
 def build_seed_data():
     """Build the initial StyleLane dataset featuring Zara US retail catalog & stores."""
     users = [
         {
             "user_id": "USR-ADMIN-01",
             "name": "Elena Vance",
-            "email": "admin@stylelane.io",
-            "password_hash": generate_password_hash("Admin@123"),
+            "email": os.environ.get("STYLELANE_ADMIN_EMAIL", "admin@stylelane.io"),
+            "password_hash": _seed_password("STYLELANE_ADMIN_PASSWORD"),
             "role": "admin",
             "assigned_store": "ALL",
             "vendor_name": "",
@@ -174,7 +189,7 @@ def build_seed_data():
             "user_id": "USR-MGR-NYC",
             "name": "Marcus Sterling",
             "email": "manager.nyc@stylelane.io",
-            "password_hash": generate_password_hash("Manager@123"),
+            "password_hash": _seed_password("STYLELANE_MANAGER_PASSWORD"),
             "role": "store_manager",
             "assigned_store": "STR-NYC-01",
             "vendor_name": "",
@@ -186,7 +201,7 @@ def build_seed_data():
             "user_id": "USR-MGR-LAX",
             "name": "Camila Reyes",
             "email": "manager.la@stylelane.io",
-            "password_hash": generate_password_hash("Manager@123"),
+            "password_hash": _seed_password("STYLELANE_MANAGER_PASSWORD"),
             "role": "store_manager",
             "assigned_store": "STR-LAX-01",
             "vendor_name": "",
@@ -198,7 +213,7 @@ def build_seed_data():
             "user_id": "USR-VND-01",
             "name": "Inditex North America Logistics",
             "email": "vendor@stylelane.io",
-            "password_hash": generate_password_hash("Vendor@123"),
+            "password_hash": _seed_password("STYLELANE_VENDOR_PASSWORD"),
             "role": "vendor",
             "assigned_store": "",
             "vendor_name": "Inditex NA Apparel Supply",
@@ -210,7 +225,7 @@ def build_seed_data():
             "user_id": "USR-CUST-01",
             "name": "Sophia Lin",
             "email": "customer@stylelane.io",
-            "password_hash": generate_password_hash("Customer@123"),
+            "password_hash": _seed_password("STYLELANE_CUSTOMER_PASSWORD"),
             "role": "customer",
             "assigned_store": "",
             "vendor_name": "",
@@ -276,11 +291,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1001-NYC",
             "sku": "ZARA-US-1001",
             "product_name": "Double-Breasted Wool Blend Coat",
-            "section": "Woman",
+            "section": "Women",
             "category": "Outerwear",
             "size": "M",
+            "available_sizes": ["XS", "S", "M", "L"],
             "color": "Camel",
-            "price_usd": 199.00,
+            "available_colors": ["Camel", "Black", "Espresso"],
+            "price_usd": 8990.00,
+            "original_price": 10990.00,
+            "collections": ["New Arrivals", "Best Sellers"],
+            "description": "Tailored from a brushed Italian wool-blend twill with structured notched lapels, horn-effect double-breasted buttons, and a relaxed belted drape.",
+            "images": [
+                "https://images.unsplash.com/photo-1633821879282-0c4e91f96232?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1676716105765-e19fe6a01851?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1589400445193-c881a4b0b38a?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-NYC-01",
             "store_name": "Zara Fifth Avenue Flagship",
             "stock_qty": 8,
@@ -294,11 +319,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1002-NYC",
             "sku": "ZARA-US-1002",
             "product_name": "TRF High-Rise Wide-Leg Jeans",
-            "section": "TRF",
+            "section": "Women",
             "category": "Denim",
             "size": "28",
+            "available_sizes": ["26", "28", "30", "32"],
             "color": "Vintage Indigo",
-            "price_usd": 69.90,
+            "available_colors": ["Vintage Indigo", "Washed Black"],
+            "price_usd": 2990.00,
+            "original_price": None,
+            "collections": ["Best Sellers", "Trending"],
+            "description": "Rigid 100% organic cotton denim cut with a flattering high-rise waist, five-pocket construction, and an elongated wide-leg silhouette.",
+            "images": [
+                "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1602293589930-45aad59ba3ab?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-NYC-01",
             "store_name": "Zara Fifth Avenue Flagship",
             "stock_qty": 46,
@@ -312,11 +347,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1003-NYC",
             "sku": "ZARA-US-1003",
             "product_name": "Satin Effect Midi Slip Dress",
-            "section": "Woman",
+            "section": "Women",
             "category": "Dresses",
             "size": "S",
+            "available_sizes": ["XS", "S", "M", "L"],
             "color": "Obsidian Black",
-            "price_usd": 89.90,
+            "available_colors": ["Obsidian Black", "Champagne"],
+            "price_usd": 3990.00,
+            "original_price": 4990.00,
+            "collections": ["Trending", "Sale"],
+            "description": "Fluid bias-cut midi slip dress with a luminous satin finish, delicate spaghetti straps, and a softly draped neckline for evening elegance.",
+            "images": [
+                "https://images.unsplash.com/photo-1623580674393-edf6eb7090f8?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1775203726277-b64baf5fe11c?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1767899326872-bea51cc32800?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-NYC-01",
             "store_name": "Zara Fifth Avenue Flagship",
             "stock_qty": 5,
@@ -330,11 +375,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1004-NYC",
             "sku": "ZARA-US-1004",
             "product_name": "Structured Tailored Suit Blazer",
-            "section": "Man",
+            "section": "Men",
             "category": "Tailoring",
             "size": "L",
-            "color": "Charcoal",
-            "price_usd": 149.00,
+            "available_sizes": ["S", "M", "L", "XL"],
+            "color": "Midnight Blue",
+            "available_colors": ["Midnight Blue", "Charcoal", "Black"],
+            "price_usd": 6990.00,
+            "original_price": None,
+            "collections": ["Best Sellers"],
+            "description": "Slim-fit single-breasted blazer crafted from crease-resistant suiting wool with crisp peak lapels, jetted pockets, and a breathable cupro lining.",
+            "images": [
+                "https://images.unsplash.com/photo-1593030942428-a5451dca4b42?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1592878904946-b3cd8ae243d0?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1598808503746-f34c53b9323e?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-NYC-01",
             "store_name": "Zara Fifth Avenue Flagship",
             "stock_qty": 29,
@@ -348,11 +403,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1005-NYC",
             "sku": "ZARA-US-1005",
             "product_name": "Leather Lug-Sole Chelsea Boots",
-            "section": "Woman",
-            "category": "Footwear",
+            "section": "Women",
+            "category": "Shoes",
             "size": "38",
+            "available_sizes": ["36", "37", "38", "39", "40"],
             "color": "Espresso",
-            "price_usd": 139.00,
+            "available_colors": ["Espresso", "Black"],
+            "price_usd": 5990.00,
+            "original_price": None,
+            "collections": ["New Arrivals", "Best Sellers"],
+            "description": "Full-grain burnished calfskin Chelsea boots featuring elasticated gussets, heel pull-tabs, and a cushioned lugged rubber sole for all-day grip.",
+            "images": [
+                "https://images.unsplash.com/photo-1706587161985-abec97ad6af8?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1511283402428-355853756676?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1605733160314-4fc7dac4bb16?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-NYC-01",
             "store_name": "Zara Fifth Avenue Flagship",
             "stock_qty": 19,
@@ -366,11 +431,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1006-LAX",
             "sku": "ZARA-US-1006",
             "product_name": "Relaxed Fit Textured Overshirt",
-            "section": "Man",
+            "section": "Men",
             "category": "Shirts",
             "size": "M",
+            "available_sizes": ["S", "M", "L", "XL"],
             "color": "Ecru",
-            "price_usd": 59.90,
+            "available_colors": ["Ecru", "Checkered Blue"],
+            "price_usd": 2790.00,
+            "original_price": None,
+            "collections": ["New Arrivals"],
+            "description": "Heavyweight brushed cotton-linen overshirt with a relaxed boxy cut, mother-of-pearl buttons, and dual chest utility pockets.",
+            "images": [
+                "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1626557981101-aae6f84aa6ff?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1782227286076-4f5153a8cdac?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-LAX-01",
             "store_name": "Zara Rodeo Drive",
             "stock_qty": 34,
@@ -384,11 +459,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1007-LAX",
             "sku": "ZARA-US-1007",
             "product_name": "Minimalist Leather Crossbody Bag",
-            "section": "Woman",
+            "section": "Women",
             "category": "Bags",
             "size": "One Size",
-            "color": "Ivory",
-            "price_usd": 119.00,
+            "available_sizes": ["One Size"],
+            "color": "Cognac Brown",
+            "available_colors": ["Cognac Brown", "Black", "Ivory"],
+            "price_usd": 4490.00,
+            "original_price": None,
+            "collections": ["Trending", "Best Sellers"],
+            "description": "Supple pebbled leather crossbody silhouette finished with subtle gold-tone hardware, adjustable shoulder strap, and organized suede interior.",
+            "images": [
+                "https://images.unsplash.com/photo-1637759292654-a12cb2be085e?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1691480250099-a63081ecfcb8?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1705909237050-7a7625b47fac?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-LAX-01",
             "store_name": "Zara Rodeo Drive",
             "stock_qty": 4,
@@ -402,11 +487,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1008-LAX",
             "sku": "ZARA-US-1008",
             "product_name": "Ribbed Merino Knit Polo Sweater",
-            "section": "Man",
+            "section": "Men",
             "category": "Knitwear",
             "size": "L",
-            "color": "Olive",
-            "price_usd": 79.90,
+            "available_sizes": ["S", "M", "L", "XL"],
+            "color": "Charcoal Black",
+            "available_colors": ["Charcoal Black", "Crimson", "Navy"],
+            "price_usd": 3490.00,
+            "original_price": None,
+            "collections": ["New Arrivals", "Trending"],
+            "description": "Fine-gauge 100% Australian merino wool knit featuring a soft open collar, ribbed cuffs, and breathable warmth.",
+            "images": [
+                "https://images.unsplash.com/photo-1554936823-dc697a3083ff?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1642886512785-b5fee9faad7f?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1642886513133-cdbee2639272?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-LAX-01",
             "store_name": "Zara Rodeo Drive",
             "stock_qty": 24,
@@ -420,11 +515,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1009-CHI",
             "sku": "ZARA-US-1009",
             "product_name": "Water-Repellent Down Puffer Parka",
-            "section": "Man",
+            "section": "Men",
             "category": "Outerwear",
             "size": "XL",
-            "color": "Midnight Navy",
-            "price_usd": 169.00,
+            "available_sizes": ["M", "L", "XL"],
+            "color": "Obsidian",
+            "available_colors": ["Obsidian", "Chalk White"],
+            "price_usd": 7990.00,
+            "original_price": None,
+            "collections": ["Best Sellers"],
+            "description": "Insulated high-loft recycled down parka with water-repellent technical shell, storm cuffs, and concealed zip pockets.",
+            "images": [
+                "https://images.unsplash.com/photo-1769689387719-f11faac08cbe?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1706765779494-2705542ebe74?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1614079290101-0c2181ac8ea3?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-CHI-01",
             "store_name": "Zara Michigan Avenue",
             "stock_qty": 7,
@@ -438,11 +543,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1010-CHI",
             "sku": "ZARA-US-1010",
             "product_name": "Cashmere Touch Turtleneck Knit",
-            "section": "Woman",
+            "section": "Women",
             "category": "Knitwear",
             "size": "M",
+            "available_sizes": ["XS", "S", "M", "L"],
             "color": "Oatmeal",
-            "price_usd": 59.90,
+            "available_colors": ["Oatmeal", "Black"],
+            "price_usd": 2590.00,
+            "original_price": 3290.00,
+            "collections": ["Best Sellers", "Sale"],
+            "description": "Ultra-soft cashmere-blend turtleneck sweater with dropped shoulders and ribbed trims, ideal for effortless layering.",
+            "images": [
+                "https://images.unsplash.com/photo-1578795024466-26f49b4d23f6?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1774897796159-b295bc2a587c?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1779398410832-d62d7a4120f7?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-CHI-01",
             "store_name": "Zara Michigan Avenue",
             "stock_qty": 41,
@@ -456,11 +571,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1011-MIA",
             "sku": "ZARA-US-1011",
             "product_name": "European Linen Relaxed Blazer",
-            "section": "Woman",
+            "section": "Women",
             "category": "Tailoring",
             "size": "S",
+            "available_sizes": ["XS", "S", "M", "L"],
             "color": "Sand",
-            "price_usd": 129.00,
+            "available_colors": ["Sand", "Ivory"],
+            "price_usd": 5490.00,
+            "original_price": None,
+            "collections": ["New Arrivals", "Trending"],
+            "description": "Breathable Belgian flax linen blazer tailored with an effortless relaxed drape, welt pockets, and single-button closure.",
+            "images": [
+                "https://images.unsplash.com/photo-1747815065172-a3234582223e?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1747817230326-acb50b5cb9bf?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1610312823530-de469e7c6122?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-MIA-01",
             "store_name": "Zara Lincoln Road",
             "stock_qty": 31,
@@ -474,11 +599,21 @@ def build_seed_data():
             "inventory_id": "ZARA-US-1012-MIA",
             "sku": "ZARA-US-1012",
             "product_name": "Pleated Wide-Leg Resort Trousers",
-            "section": "Man",
+            "section": "Men",
             "category": "Trousers",
             "size": "32",
-            "color": "Stone",
-            "price_usd": 69.90,
+            "available_sizes": ["30", "32", "34", "36"],
+            "color": "Charcoal",
+            "available_colors": ["Charcoal", "Stone"],
+            "price_usd": 3190.00,
+            "original_price": None,
+            "collections": ["Trending"],
+            "description": "Double-pleated tailored trousers cut from a lightweight wool-viscose blend for fluid movement and crisp drape.",
+            "images": [
+                "https://images.unsplash.com/photo-1624835567150-0c530a20d8cc?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1761726065663-6e550c25a6ef?auto=format&fit=crop&w=900&q=85",
+            ],
             "store_id": "STR-MIA-01",
             "store_name": "Zara Lincoln Road",
             "stock_qty": 9,
@@ -486,6 +621,199 @@ def build_seed_data():
             "vendor_id": "USR-VND-01",
             "sales_volume_30d": 109,
             "last_restocked": "2026-12-07",
+            "season": "Resort",
+        },
+        {
+            "inventory_id": "ZARA-US-1013-NYC",
+            "sku": "ZARA-US-1013",
+            "product_name": "Crisp Poplin Atelier Blouse",
+            "section": "Women",
+            "category": "Tops",
+            "size": "M",
+            "available_sizes": ["XS", "S", "M", "L"],
+            "color": "Pure White",
+            "available_colors": ["Pure White", "Ivory"],
+            "price_usd": 1499.00,
+            "original_price": 1999.00,
+            "collections": ["New Arrivals", "Sale"],
+            "description": "Sculpted organic cotton poplin blouse with concealed placket, crisp cuffs, and a versatile modern cut.",
+            "images": [
+                "https://images.unsplash.com/photo-1712848399333-f76a5db5f4c2?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1685278463552-51396b0a6287?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1783700550072-1cc66ff4a947?auto=format&fit=crop&w=900&q=85",
+            ],
+            "store_id": "STR-NYC-01",
+            "store_name": "Zara Fifth Avenue Flagship",
+            "stock_qty": 28,
+            "reorder_threshold": 10,
+            "vendor_id": "USR-VND-01",
+            "sales_volume_30d": 176,
+            "last_restocked": "2026-12-16",
+            "season": "AW26",
+        },
+        {
+            "inventory_id": "ZARA-US-1014-LAX",
+            "sku": "ZARA-US-1014",
+            "product_name": "Minimalist Leather Court Sneakers",
+            "section": "Men",
+            "category": "Shoes",
+            "size": "42",
+            "available_sizes": ["40", "41", "42", "43", "44"],
+            "color": "Optic White",
+            "available_colors": ["Optic White", "Chalk"],
+            "price_usd": 4290.00,
+            "original_price": None,
+            "collections": ["Trending", "Best Sellers"],
+            "description": "Clean low-profile court sneakers crafted from smooth calf leather with a tonal stitched cupsole and cushioned Ortholite insole.",
+            "images": [
+                "https://images.unsplash.com/photo-1625860191460-10a66c7384fb?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1608229751021-ed4bd8677753?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=900&q=85",
+            ],
+            "store_id": "STR-LAX-01",
+            "store_name": "Zara Rodeo Drive",
+            "stock_qty": 22,
+            "reorder_threshold": 8,
+            "vendor_id": "USR-VND-01",
+            "sales_volume_30d": 164,
+            "last_restocked": "2026-12-15",
+            "season": "Core",
+        },
+        {
+            "inventory_id": "ZARA-US-1015-CHI",
+            "sku": "ZARA-US-1015",
+            "product_name": "Architectural Leather Tote Bag",
+            "section": "Women",
+            "category": "Bags",
+            "size": "One Size",
+            "available_sizes": ["One Size"],
+            "color": "Black",
+            "available_colors": ["Black", "Tan", "Taupe"],
+            "price_usd": 5990.00,
+            "original_price": None,
+            "collections": ["New Arrivals", "Best Sellers"],
+            "description": "Generously proportioned architectural shopper tote crafted in smooth Italian leather with reinforced handles and detachable zip pouch.",
+            "images": [
+                "https://images.unsplash.com/photo-1578237493287-8d4d2b03591a?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1760624294582-5341f33f9fa4?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1721111260419-03565e518110?auto=format&fit=crop&w=900&q=85",
+            ],
+            "store_id": "STR-CHI-01",
+            "store_name": "Zara Michigan Avenue",
+            "stock_qty": 16,
+            "reorder_threshold": 6,
+            "vendor_id": "USR-VND-01",
+            "sales_volume_30d": 139,
+            "last_restocked": "2026-12-14",
+            "season": "AW26",
+        },
+        {
+            "inventory_id": "ZARA-US-1016-MIA",
+            "sku": "ZARA-US-1016",
+            "product_name": "Polarized Acetate Sunglasses",
+            "section": "Accessories",
+            "category": "Sunglasses",
+            "size": "One Size",
+            "available_sizes": ["One Size"],
+            "color": "Obsidian",
+            "available_colors": ["Obsidian", "Silver Aviator"],
+            "price_usd": 1890.00,
+            "original_price": 2490.00,
+            "collections": ["Trending", "Sale"],
+            "description": "Hand-polished Mazzucchelli acetate frames fitted with UV400 polarized lenses and engraved gold-plated temple cores.",
+            "images": [
+                "https://images.unsplash.com/photo-1612902457652-33aff0a641fa?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1589642380614-4a8c2147b857?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1610136649349-0f646f318053?auto=format&fit=crop&w=900&q=85",
+            ],
+            "store_id": "STR-MIA-01",
+            "store_name": "Zara Lincoln Road",
+            "stock_qty": 37,
+            "reorder_threshold": 10,
+            "vendor_id": "USR-VND-01",
+            "sales_volume_30d": 202,
+            "last_restocked": "2026-12-16",
+            "season": "Resort",
+        },
+        {
+            "inventory_id": "ZARA-US-1017-NYC",
+            "sku": "ZARA-US-1017",
+            "product_name": "Printed Mulberry Silk Scarf",
+            "section": "Accessories",
+            "category": "Accessories",
+            "size": "One Size",
+            "available_sizes": ["One Size"],
+            "color": "Saffron Gold",
+            "available_colors": ["Saffron Gold", "Multi Print"],
+            "price_usd": 1690.00,
+            "original_price": 2190.00,
+            "collections": ["New Arrivals", "Sale"],
+            "description": "100% pure twill mulberry silk square scarf with hand-rolled edges and archival botanical artwork.",
+            "images": [
+                "https://images.unsplash.com/photo-1677478863154-55ecce8c7536?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1777795530497-205664bbd965?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1761369332487-777e59fa4bcf?auto=format&fit=crop&w=900&q=85",
+            ],
+            "store_id": "STR-NYC-01",
+            "store_name": "Zara Fifth Avenue Flagship",
+            "stock_qty": 26,
+            "reorder_threshold": 8,
+            "vendor_id": "USR-VND-01",
+            "sales_volume_30d": 118,
+            "last_restocked": "2026-12-15",
+            "season": "Holiday",
+        },
+        {
+            "inventory_id": "ZARA-US-1018-CHI",
+            "sku": "ZARA-US-1018",
+            "product_name": "Kids Sherpa-Lined Utility Jacket",
+            "section": "Kids",
+            "category": "Outerwear",
+            "size": "8Y",
+            "available_sizes": ["4Y", "6Y", "8Y", "10Y", "12Y"],
+            "color": "Oatmeal Fleece",
+            "available_colors": ["Oatmeal Fleece", "Navy"],
+            "price_usd": 2690.00,
+            "original_price": None,
+            "collections": ["New Arrivals", "Best Sellers"],
+            "description": "Warm plush sherpa fleece jacket built for active kids with contrast zip placket, cozy collar, and durable weather-resistant trim.",
+            "images": [
+                "https://images.unsplash.com/photo-1768383235583-99e9d8c836b0?auto=format&fit=crop&w=900&q=85",
+                "https://images.unsplash.com/photo-1785828642909-676851fe3db2?auto=format&fit=crop&w=900&q=85",
+            ],
+            "store_id": "STR-CHI-01",
+            "store_name": "Zara Michigan Avenue",
+            "stock_qty": 18,
+            "reorder_threshold": 8,
+            "vendor_id": "USR-VND-01",
+            "sales_volume_30d": 97,
+            "last_restocked": "2026-12-15",
+            "season": "AW26",
+        },
+        {
+            "inventory_id": "ZARA-US-1019-LAX",
+            "sku": "ZARA-US-1019",
+            "product_name": "Kids Polka Blouse & Shorts Set",
+            "section": "Kids",
+            "category": "Dresses",
+            "size": "6Y",
+            "available_sizes": ["4Y", "6Y", "8Y", "10Y"],
+            "color": "Ivory & Ink",
+            "available_colors": ["Ivory & Ink", "Sky Denim"],
+            "price_usd": 1790.00,
+            "original_price": 2290.00,
+            "collections": ["Trending", "Sale"],
+            "description": "Two-piece junior boutique set pairing a soft breathable cotton polka-dot blouse with tailored denim-blue shorts.",
+            "images": [
+                "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=900&q=85",
+            ],
+            "store_id": "STR-LAX-01",
+            "store_name": "Zara Rodeo Drive",
+            "stock_qty": 14,
+            "reorder_threshold": 6,
+            "vendor_id": "USR-VND-01",
+            "sales_volume_30d": 83,
+            "last_restocked": "2026-12-13",
             "season": "Resort",
         },
     ]
@@ -541,8 +869,9 @@ def build_seed_data():
             "store_id": "STR-NYC-01",
             "store_name": "Zara Fifth Avenue Flagship",
             "quantity": 1,
-            "unit_price": 69.90,
-            "total_amount": 69.90,
+            "unit_price": 2990.00,
+            "total_amount": 2990.00,
+            "fulfillment": "Delivery",
             "status": "Shipped",
             "created_at": "2026-12-15 17:45:00 UTC",
         },
@@ -557,8 +886,9 @@ def build_seed_data():
             "store_id": "STR-MIA-01",
             "store_name": "Zara Lincoln Road",
             "quantity": 1,
-            "unit_price": 129.00,
-            "total_amount": 129.00,
+            "unit_price": 5490.00,
+            "total_amount": 5490.00,
+            "fulfillment": "In-Store Pickup",
             "status": "Confirmed",
             "created_at": "2026-12-16 12:20:00 UTC",
         },
@@ -1037,14 +1367,213 @@ def role_required(*allowed_roles):
 
 @app.context_processor
 def inject_globals():
-    """Make current user, AWS mode indicator, and open alert badge available to all templates."""
+    """Make current user, AWS status, cart, wishlist, and categories available to all templates."""
     user = get_current_user()
     open_alerts = [a for a in store.list_items("alerts") if a.get("status") != "Resolved"]
+    cart = session.get("cart", [])
+    wishlist = session.get("wishlist", [])
+    cart_count = sum(int(c.get("quantity", 1)) for c in cart)
     return {
         "current_user": user,
         "aws_live": store.aws_enabled,
         "aws_status_banner": store.aws_status_message,
         "open_alert_count": len(open_alerts),
+        "cart_count": cart_count,
+        "wishlist_ids": wishlist,
+        "wishlist_count": len(wishlist),
+        "storefront_categories": STOREFRONT_CATEGORIES,
+    }
+
+
+STOREFRONT_CATEGORIES = (
+    "Women",
+    "Men",
+    "Kids",
+    "Shoes",
+    "Bags",
+    "Accessories",
+    "New Arrivals",
+    "Trending",
+    "Best Sellers",
+    "Sale",
+)
+
+FALLBACK_CATEGORY_IMAGES = {
+    "Outerwear": "https://images.unsplash.com/photo-1633821879282-0c4e91f96232?auto=format&fit=crop&w=900&q=85",
+    "Denim": "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=900&q=85",
+    "Dresses": "https://images.unsplash.com/photo-1623580674393-edf6eb7090f8?auto=format&fit=crop&w=900&q=85",
+    "Tailoring": "https://images.unsplash.com/photo-1593030942428-a5451dca4b42?auto=format&fit=crop&w=900&q=85",
+    "Shoes": "https://images.unsplash.com/photo-1706587161985-abec97ad6af8?auto=format&fit=crop&w=900&q=85",
+    "Footwear": "https://images.unsplash.com/photo-1706587161985-abec97ad6af8?auto=format&fit=crop&w=900&q=85",
+    "Shirts": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=900&q=85",
+    "Bags": "https://images.unsplash.com/photo-1637759292654-a12cb2be085e?auto=format&fit=crop&w=900&q=85",
+    "Knitwear": "https://images.unsplash.com/photo-1578795024466-26f49b4d23f6?auto=format&fit=crop&w=900&q=85",
+    "Trousers": "https://images.unsplash.com/photo-1624835567150-0c530a20d8cc?auto=format&fit=crop&w=900&q=85",
+    "Tops": "https://images.unsplash.com/photo-1712848399333-f76a5db5f4c2?auto=format&fit=crop&w=900&q=85",
+    "Sunglasses": "https://images.unsplash.com/photo-1612902457652-33aff0a641fa?auto=format&fit=crop&w=900&q=85",
+    "Accessories": "https://images.unsplash.com/photo-1677478863154-55ecce8c7536?auto=format&fit=crop&w=900&q=85",
+}
+
+
+def enrich_product(item):
+    """Ensure every inventory record has full e-commerce gallery, sizes, colors, and collections."""
+    product = dict(item)
+    category = product.get("category", "Apparel")
+    section = product.get("section", "Women")
+    if section == "Woman":
+        product["section"] = "Women"
+    elif section == "Man":
+        product["section"] = "Men"
+    elif section == "TRF":
+        product["section"] = "Women"
+
+    imgs = product.get("images")
+    if not imgs or not isinstance(imgs, list):
+        fallback = FALLBACK_CATEGORY_IMAGES.get(
+            category,
+            "https://images.unsplash.com/photo-1633821879282-0c4e91f96232?auto=format&fit=crop&w=900&q=85",
+        )
+        imgs = [fallback]
+    product["images"] = imgs
+    product["primary_image"] = imgs[0]
+    product["hover_image"] = imgs[1] if len(imgs) > 1 else imgs[0]
+
+    if not product.get("available_sizes"):
+        product["available_sizes"] = [product.get("size", "M")]
+    if not product.get("available_colors"):
+        product["available_colors"] = [product.get("color", "Black")]
+    if not product.get("collections"):
+        product["collections"] = ["New Arrivals"]
+    if not product.get("description"):
+        product["description"] = (
+            f"{product.get('product_name', 'Atelier Piece')} crafted for the StyleLane "
+            f"{product['section']} {category} collection."
+        )
+    return product
+
+
+def matches_category_filter(product, selected_category):
+    """Match product against Women, Men, Kids, Shoes, Bags, Accessories, or merchandising collections."""
+    if not selected_category or selected_category == "ALL":
+        return True
+    cat_norm = selected_category.strip().lower()
+    if cat_norm in ("women", "men", "kids"):
+        return product.get("section", "").lower() == cat_norm
+    if cat_norm in ("shoes", "bags", "accessories"):
+        if cat_norm == "shoes":
+            return product.get("category", "").lower() in ("shoes", "footwear")
+        if cat_norm == "accessories":
+            return (
+                product.get("section", "").lower() == "accessories"
+                or product.get("category", "").lower() in ("accessories", "sunglasses")
+            )
+        return product.get("category", "").lower() == cat_norm
+    if cat_norm == "sale":
+        return (
+            "sale" in [c.lower() for c in product.get("collections", [])]
+            or bool(product.get("original_price"))
+        )
+    return cat_norm in [c.lower() for c in product.get("collections", [])] or (
+        product.get("category", "").lower() == cat_norm
+    )
+
+
+def filter_and_sort_catalog(raw_inventory, args):
+    """Filter and sort enriched Zara US catalog products by search, category, size, color, price, availability."""
+    all_products = [enrich_product(i) for i in raw_inventory]
+
+    selected_store = args.get("store", "ALL")
+    selected_category = args.get("category") or args.get("section") or "ALL"
+    selected_size = args.get("size", "ALL")
+    selected_color = args.get("color", "ALL")
+    selected_price = args.get("price", "ALL")
+    selected_availability = args.get("availability", "ALL")
+    selected_sort = args.get("sort", "popularity")
+    search_query = args.get("q", "").strip().lower()
+
+    # Collect filter options across full catalog
+    all_sizes = sorted(
+        {s for p in all_products for s in p.get("available_sizes", [])},
+        key=lambda x: (len(x), x),
+    )
+    all_colors = sorted({c for p in all_products for c in p.get("available_colors", [])})
+
+    filtered = []
+    for p in all_products:
+        if selected_store != "ALL" and p.get("store_id") != selected_store:
+            continue
+        if not matches_category_filter(p, selected_category):
+            continue
+        if selected_size != "ALL" and selected_size not in p.get("available_sizes", []):
+            continue
+        if selected_color != "ALL" and selected_color.lower() not in [
+            c.lower() for c in p.get("available_colors", [])
+        ]:
+            continue
+
+        price = float(p.get("price_usd", 0))
+        if selected_price == "under_2000" and price >= 2000:
+            continue
+        elif selected_price == "2000_5000" and not (2000 <= price <= 5000):
+            continue
+        elif selected_price == "5000_10000" and not (5000 < price <= 10000):
+            continue
+        elif selected_price == "above_10000" and price <= 10000:
+            continue
+
+        qty = int(p.get("stock_qty", 0))
+        threshold = int(p.get("reorder_threshold", 0))
+        if selected_availability == "in_stock" and qty <= 0:
+            continue
+        elif selected_availability == "low_stock" and not (0 < qty <= threshold):
+            continue
+        elif selected_availability == "out_of_stock" and qty > 0:
+            continue
+
+        if search_query:
+            haystack = " ".join(
+                [
+                    p.get("product_name", ""),
+                    p.get("sku", ""),
+                    p.get("category", ""),
+                    p.get("section", ""),
+                    p.get("color", ""),
+                    p.get("description", ""),
+                    " ".join(p.get("collections", [])),
+                ]
+            ).lower()
+            if search_query not in haystack:
+                continue
+
+        filtered.append(p)
+
+    if selected_sort == "price_asc":
+        filtered.sort(key=lambda x: float(x.get("price_usd", 0)))
+    elif selected_sort == "price_desc":
+        filtered.sort(key=lambda x: float(x.get("price_usd", 0)), reverse=True)
+    elif selected_sort == "newest":
+        filtered.sort(
+            key=lambda x: (
+                "New Arrivals" in x.get("collections", []),
+                x.get("last_restocked", ""),
+            ),
+            reverse=True,
+        )
+    else:
+        filtered.sort(key=lambda x: int(x.get("sales_volume_30d", 0)), reverse=True)
+
+    return {
+        "products": filtered,
+        "all_sizes": all_sizes,
+        "all_colors": all_colors,
+        "selected_store": selected_store,
+        "selected_category": selected_category,
+        "selected_size": selected_size,
+        "selected_color": selected_color,
+        "selected_price": selected_price,
+        "selected_availability": selected_availability,
+        "selected_sort": selected_sort,
+        "search_query": args.get("q", "").strip(),
     }
 
 
@@ -1068,51 +1597,352 @@ def health_check():
 
 @app.route("/")
 def index():
-    """Landing showcase with Zara US live catalog preview and role-based demo entry."""
-    inventory = store.list_items("inventory")
+    """Luxury fashion e-commerce storefront & enterprise multi-store retail overview."""
+    raw_inventory = store.list_items("inventory")
     stores = store.list_items("stores")
     alerts = store.list_items("alerts")
     shipments = store.list_items("shipments")
+    catalog_ctx = filter_and_sort_catalog(raw_inventory, request.args)
+
     low_stock_items = [
-        i for i in inventory if int(i["stock_qty"]) <= int(i["reorder_threshold"])
+        i for i in raw_inventory if int(i["stock_qty"]) <= int(i["reorder_threshold"])
     ]
-    total_units = sum(int(i["stock_qty"]) for i in inventory)
+    total_units = sum(int(i["stock_qty"]) for i in raw_inventory)
     total_catalog_value = sum(
-        float(i["price_usd"]) * int(i["stock_qty"]) for i in inventory
+        float(i["price_usd"]) * int(i["stock_qty"]) for i in raw_inventory
     )
 
     return render_template(
         "index.html",
-        inventory=inventory[:8],
+        inventory=catalog_ctx["products"],
         stores=stores,
-        total_skus=len(inventory),
+        total_skus=len(raw_inventory),
         total_units=total_units,
         total_catalog_value=round(total_catalog_value, 2),
         low_stock_count=len(low_stock_items),
         active_shipments=len([s for s in shipments if s.get("status") != "Delivered"]),
         open_alerts=len([a for a in alerts if a.get("status") != "Resolved"]),
+        **{k: v for k, v in catalog_ctx.items() if k != "products"},
     )
+
+
+@app.route("/shop")
+def shop():
+    """Dedicated catalog storefront view with full filtering and sorting."""
+    raw_inventory = store.list_items("inventory")
+    stores = store.list_items("stores")
+    catalog_ctx = filter_and_sort_catalog(raw_inventory, request.args)
+    return render_template(
+        "customer_dashboard.html",
+        inventory=catalog_ctx["products"],
+        stores=stores,
+        orders=[],
+        is_public_shop=True,
+        **{k: v for k, v in catalog_ctx.items() if k != "products"},
+    )
+
+
+@app.route("/product/<inventory_id>")
+def product_detail(inventory_id):
+    """Luxury Product Details Page with multi-image gallery, sizes, colors, and store stock."""
+    raw_item = store.get_item("inventory", inventory_id)
+    if not raw_item:
+        flash("Product not found in catalog.", "warning")
+        return redirect(url_for("index"))
+
+    product = enrich_product(raw_item)
+    all_inventory = [enrich_product(i) for i in store.list_items("inventory")]
+    stores = store.list_items("stores")
+    store_info = next((s for s in stores if s["store_id"] == product["store_id"]), None)
+
+    related = [
+        p for p in all_inventory
+        if p["inventory_id"] != product["inventory_id"]
+        and (
+            p.get("section") == product.get("section")
+            or p.get("category") == product.get("category")
+        )
+    ][:4]
+    if len(related) < 4:
+        seen = {p["inventory_id"] for p in related} | {product["inventory_id"]}
+        for p in all_inventory:
+            if p["inventory_id"] not in seen:
+                related.append(p)
+                seen.add(p["inventory_id"])
+            if len(related) == 4:
+                break
+
+    return render_template(
+        "product_detail.html",
+        product=product,
+        store_info=store_info,
+        stores=stores,
+        related_products=related,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Shopping Cart, Wishlist & Checkout Routes
+# ---------------------------------------------------------------------------
+
+def _load_cart_items():
+    """Hydrate session cart items with live inventory prices and stock counts."""
+    cart = session.get("cart", [])
+    hydrated = []
+    subtotal = 0.0
+    for entry in cart:
+        raw = store.get_item("inventory", entry.get("inventory_id", ""))
+        if not raw:
+            continue
+        p = enrich_product(raw)
+        qty = max(1, min(int(entry.get("quantity", 1)), max(1, int(p.get("stock_qty", 1)))))
+        line_total = round(float(p["price_usd"]) * qty, 2)
+        subtotal += line_total
+        hydrated.append(
+            {
+                "key": entry.get("key"),
+                "inventory_id": p["inventory_id"],
+                "product": p,
+                "size": entry.get("size") or p["size"],
+                "color": entry.get("color") or p["color"],
+                "fulfillment": entry.get("fulfillment", "Delivery"),
+                "quantity": qty,
+                "line_total": line_total,
+            }
+        )
+    return hydrated, round(subtotal, 2)
+
+
+@app.route("/cart")
+def view_cart():
+    items, subtotal = _load_cart_items()
+    shipping_fee = 0.0 if subtotal >= 2999 or subtotal == 0 else 199.0
+    grand_total = round(subtotal + shipping_fee, 2)
+    return render_template(
+        "cart.html",
+        cart_items=items,
+        subtotal=subtotal,
+        shipping_fee=shipping_fee,
+        grand_total=grand_total,
+    )
+
+
+@app.route("/cart/add", methods=["POST"])
+def add_to_cart():
+    inventory_id = request.form.get("inventory_id", "").strip()
+    item = store.get_item("inventory", inventory_id)
+    if not item:
+        flash("Selected product could not be found.", "danger")
+        return redirect(request.referrer or url_for("index"))
+
+    available = int(item.get("stock_qty", 0))
+    if available <= 0:
+        flash(f"{item['product_name']} is currently out of stock.", "warning")
+        return redirect(request.referrer or url_for("product_detail", inventory_id=inventory_id))
+
+    try:
+        qty = max(1, int(request.form.get("quantity", 1)))
+    except ValueError:
+        qty = 1
+
+    size = request.form.get("size", item.get("size", "M")).strip()
+    color = request.form.get("color", item.get("color", "Black")).strip()
+    fulfillment = request.form.get("fulfillment", "Delivery").strip() or "Delivery"
+    action = request.form.get("action", "cart")
+
+    cart = list(session.get("cart", []))
+    key = f"{inventory_id}|{size}|{color}|{fulfillment}"
+    existing = next((c for c in cart if c.get("key") == key), None)
+    if existing:
+        existing["quantity"] = min(available, int(existing.get("quantity", 1)) + qty)
+    else:
+        cart.append(
+            {
+                "key": key,
+                "inventory_id": inventory_id,
+                "size": size,
+                "color": color,
+                "fulfillment": fulfillment,
+                "quantity": min(available, qty),
+            }
+        )
+    session["cart"] = cart
+    session.modified = True
+
+    if action == "buy_now":
+        return redirect(url_for("view_cart"))
+
+    flash(f"Added {item['product_name']} ({size}, {color}) to your shopping bag.", "success")
+    return redirect(request.referrer or url_for("view_cart"))
+
+
+@app.route("/cart/update", methods=["POST"])
+def update_cart():
+    key = request.form.get("key", "")
+    try:
+        qty = int(request.form.get("quantity", 1))
+    except ValueError:
+        qty = 1
+
+    cart = list(session.get("cart", []))
+    updated = []
+    for entry in cart:
+        if entry.get("key") == key:
+            if qty <= 0:
+                continue
+            item = store.get_item("inventory", entry.get("inventory_id", ""))
+            max_avail = int(item.get("stock_qty", qty)) if item else qty
+            entry["quantity"] = min(qty, max(1, max_avail))
+        updated.append(entry)
+    session["cart"] = updated
+    session.modified = True
+    flash("Shopping bag updated.", "info")
+    return redirect(url_for("view_cart"))
+
+
+@app.route("/cart/remove", methods=["POST"])
+def remove_from_cart():
+    key = request.form.get("key", "")
+    session["cart"] = [c for c in session.get("cart", []) if c.get("key") != key]
+    session.modified = True
+    flash("Item removed from your shopping bag.", "info")
+    return redirect(url_for("view_cart"))
+
+
+@app.route("/checkout", methods=["POST"])
+def checkout():
+    user = get_current_user()
+    if not user:
+        flash("Please sign in (or click Customer Demo on Login) to complete your order.", "warning")
+        return redirect(url_for("login"))
+
+    items, _ = _load_cart_items()
+    if not items:
+        flash("Your shopping bag is empty.", "warning")
+        return redirect(url_for("view_cart"))
+
+    fulfillment_override = request.form.get("fulfillment", "").strip()
+    created_orders = []
+    triggered_alerts = []
+
+    for entry in items:
+        item = store.get_item("inventory", entry["inventory_id"])
+        if not item:
+            continue
+        available = int(item.get("stock_qty", 0))
+        qty = int(entry["quantity"])
+        if qty <= 0 or qty > available:
+            flash(
+                f"Insufficient stock for {item['product_name']} ({available} left).",
+                "warning",
+            )
+            return redirect(url_for("view_cart"))
+
+        item["stock_qty"] = available - qty
+        item["sales_volume_30d"] = int(item.get("sales_volume_30d", 0)) + qty
+        store.put_item("inventory", item)
+
+        unit_price = float(item["price_usd"])
+        order = {
+            "order_id": f"ORD-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:5].upper()}",
+            "customer_id": user["user_id"],
+            "customer_name": user["name"],
+            "customer_email": user["email"],
+            "inventory_id": item["inventory_id"],
+            "sku": item["sku"],
+            "product_name": item["product_name"],
+            "store_id": item["store_id"],
+            "store_name": item["store_name"],
+            "size": entry["size"],
+            "color": entry["color"],
+            "fulfillment": fulfillment_override or entry.get("fulfillment", "Delivery"),
+            "quantity": qty,
+            "unit_price": round(unit_price, 2),
+            "total_amount": round(unit_price * qty, 2),
+            "status": "Confirmed",
+            "created_at": utc_now_iso(),
+        }
+        store.put_item("orders", order)
+        created_orders.append(order["order_id"])
+
+        alert = evaluate_and_alert_stock(item, triggered_by=f"Checkout Order {order['order_id']}")
+        if alert:
+            triggered_alerts.append(item["sku"])
+
+    session["cart"] = []
+    session.modified = True
+
+    msg = f"Order(s) {', '.join(created_orders)} confirmed! Thank you for shopping with StyleLane."
+    if triggered_alerts:
+        msg += f" Automated SNS low-stock alert triggered for {', '.join(triggered_alerts)}."
+    flash(msg, "success")
+    if user["role"] in ("customer", "admin"):
+        return redirect(url_for("customer_dashboard"))
+    return redirect(url_for("index"))
+
+
+@app.route("/wishlist")
+def view_wishlist():
+    wishlist = session.get("wishlist", [])
+    products = []
+    for inv_id in wishlist:
+        item = store.get_item("inventory", inv_id)
+        if item:
+            products.append(enrich_product(item))
+    return render_template("wishlist.html", products=products)
+
+
+@app.route("/wishlist/toggle/<inventory_id>", methods=["POST", "GET"])
+def toggle_wishlist(inventory_id):
+    wishlist = list(session.get("wishlist", []))
+    if inventory_id in wishlist:
+        wishlist.remove(inventory_id)
+        saved = False
+    else:
+        if store.get_item("inventory", inventory_id):
+            wishlist.append(inventory_id)
+            saved = True
+        else:
+            saved = False
+    session["wishlist"] = wishlist
+    session.modified = True
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.is_json:
+        return jsonify({"saved": saved, "count": len(wishlist)})
+
+    flash("Added to your Wishlist." if saved else "Removed from your Wishlist.", "info")
+    return redirect(request.referrer or url_for("index"))
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    """Sign in page supporting all 4 roles (Customer, Admin, Store Manager, Vendor)."""
+    """Sign in page supporting all 4 roles with server-side role verification."""
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+        selected_role = request.form.get("role", "").strip()
+
+        if selected_role not in VALID_ROLES:
+            flash("Please select a valid account role before signing in.", "warning")
+            return redirect(url_for("login"))
+
         users = store.list_items("users")
         matched = next((u for u in users if u.get("email", "").lower() == email), None)
 
         if matched and check_password_hash(matched["password_hash"], password):
+            if matched.get("role") != selected_role:
+                flash("Invalid credentials or role selection.", "danger")
+                return redirect(url_for("login"))
             if matched.get("status") != "Active":
                 flash("This account is currently suspended. Contact an Administrator.", "danger")
                 return redirect(url_for("login"))
+            session.clear()
             session["user_id"] = matched["user_id"]
             session["role"] = matched["role"]
             flash(f"Welcome back, {matched['name']}.", "success")
             return redirect(url_for("dashboard_router"))
 
-        flash("Invalid email or password.", "danger")
+        flash("Invalid credentials or role selection.", "danger")
     return render_template("login.html")
 
 
@@ -1181,43 +2011,23 @@ def dashboard_router():
 @role_required("customer", "admin")
 def customer_dashboard():
     user = get_current_user()
-    inventory = store.list_items("inventory")
+    raw_inventory = store.list_items("inventory")
     stores = store.list_items("stores")
-
-    selected_store = request.args.get("store", "ALL")
-    selected_section = request.args.get("section", "ALL")
-    search_query = request.args.get("q", "").strip().lower()
-
-    filtered = []
-    for item in inventory:
-        if selected_store != "ALL" and item.get("store_id") != selected_store:
-            continue
-        if selected_section != "ALL" and item.get("section") != selected_section:
-            continue
-        if search_query and (
-            search_query not in item.get("product_name", "").lower()
-            and search_query not in item.get("sku", "").lower()
-            and search_query not in item.get("category", "").lower()
-        ):
-            continue
-        filtered.append(item)
+    catalog_ctx = filter_and_sort_catalog(raw_inventory, request.args)
 
     orders = [
         o for o in store.list_items("orders")
         if user["role"] == "admin" or o.get("customer_id") == user["user_id"]
     ]
     orders.sort(key=lambda x: x.get("created_at", ""), reverse=True)
-    sections = sorted({i.get("section", "Other") for i in inventory})
 
     return render_template(
         "customer_dashboard.html",
-        inventory=filtered,
+        inventory=catalog_ctx["products"],
         stores=stores,
-        sections=sections,
         orders=orders,
-        selected_store=selected_store,
-        selected_section=selected_section,
-        search_query=search_query,
+        is_public_shop=False,
+        **{k: v for k, v in catalog_ctx.items() if k != "products"},
     )
 
 
@@ -1239,13 +2049,17 @@ def place_customer_order():
     available = int(item.get("stock_qty", 0))
     if qty <= 0 or qty > available:
         flash(f"Invalid quantity. Only {available} units available at {item['store_name']}.", "warning")
-        return redirect(url_for("customer_dashboard"))
+        return redirect(request.referrer or url_for("customer_dashboard"))
 
     item["stock_qty"] = available - qty
     item["sales_volume_30d"] = int(item.get("sales_volume_30d", 0)) + qty
     store.put_item("inventory", item)
 
     unit_price = float(item["price_usd"])
+    fulfillment = request.form.get("fulfillment", "Delivery").strip() or "Delivery"
+    selected_size = request.form.get("size", item.get("size", "M")).strip()
+    selected_color = request.form.get("color", item.get("color", "Black")).strip()
+
     order = {
         "order_id": f"ORD-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:5].upper()}",
         "customer_id": user["user_id"],
@@ -1256,6 +2070,9 @@ def place_customer_order():
         "product_name": item["product_name"],
         "store_id": item["store_id"],
         "store_name": item["store_name"],
+        "size": selected_size,
+        "color": selected_color,
+        "fulfillment": fulfillment,
         "quantity": qty,
         "unit_price": round(unit_price, 2),
         "total_amount": round(unit_price * qty, 2),
@@ -1267,11 +2084,11 @@ def place_customer_order():
     alert = evaluate_and_alert_stock(item, triggered_by=f"Customer Order {order['order_id']}")
     if alert:
         flash(
-            f"Order {order['order_id']} confirmed! Automated SNS low-stock alert triggered for {item['sku']}.",
+            f"Order {order['order_id']} ({fulfillment}) confirmed! Automated SNS low-stock alert triggered for {item['sku']}.",
             "info",
         )
     else:
-        flash(f"Order {order['order_id']} confirmed for {qty}x {item['product_name']}.", "success")
+        flash(f"Order {order['order_id']} ({fulfillment}) confirmed for {qty}x {item['product_name']}.", "success")
     return redirect(url_for("customer_dashboard"))
 
 
@@ -1302,7 +2119,7 @@ def admin_dashboard():
         "admin_dashboard.html",
         users=users,
         stores=stores,
-        inventory=inventory,
+        inventory=[enrich_product(i) for i in inventory],
         shipments=shipments,
         orders=orders[:8],
         alerts=alerts,
@@ -1319,13 +2136,13 @@ def admin_dashboard():
 def admin_create_user():
     name = request.form.get("name", "").strip()
     email = request.form.get("email", "").strip().lower()
-    password = request.form.get("password", "").strip() or "StyleLane@123"
+    password = request.form.get("password", "").strip()
     role = request.form.get("role", "customer")
     assigned_store = request.form.get("assigned_store", "").strip()
     vendor_name = request.form.get("vendor_name", "").strip()
 
-    if not name or not email or role not in VALID_ROLES:
-        flash("Please supply valid name, email, and role.", "danger")
+    if not name or not email or len(password) < 8 or role not in VALID_ROLES:
+        flash("Provide valid name, email, role, and a password of at least 8 characters.", "danger")
         return redirect(url_for("admin_dashboard"))
 
     if any(u.get("email", "").lower() == email for u in store.list_items("users")):
@@ -1458,9 +2275,12 @@ def manager_dashboard():
     stores = store.list_items("stores")
     all_inventory = store.list_items("inventory")
 
-    # Admins or managers can inspect a specific store filter
-    default_store = user.get("assigned_store") or "ALL"
-    selected_store = request.args.get("store", default_store if default_store else "ALL")
+    # Store managers are scoped to their assigned store unless assigned_store is ALL
+    if user.get("role") == "store_manager" and user.get("assigned_store") not in ("", "ALL", None):
+        selected_store = user.get("assigned_store")
+    else:
+        default_store = user.get("assigned_store") or "ALL"
+        selected_store = request.args.get("store", default_store if default_store else "ALL")
 
     if selected_store != "ALL":
         inventory = [i for i in all_inventory if i.get("store_id") == selected_store]
@@ -1479,7 +2299,7 @@ def manager_dashboard():
 
     return render_template(
         "manager_dashboard.html",
-        inventory=inventory,
+        inventory=[enrich_product(i) for i in inventory],
         stores=stores,
         vendors=vendors,
         shipments=shipments,
@@ -1516,6 +2336,10 @@ def manager_add_sku():
         return redirect(url_for("manager_dashboard"))
 
     inventory_id = f"{sku}-{store_id.replace('STR-', '').split('-')[0]}"
+    fallback_img = FALLBACK_CATEGORY_IMAGES.get(
+        category,
+        "https://images.unsplash.com/photo-1633821879282-0c4e91f96232?auto=format&fit=crop&w=900&q=85",
+    )
     item = {
         "inventory_id": inventory_id,
         "sku": sku,
@@ -1523,8 +2347,14 @@ def manager_add_sku():
         "section": section,
         "category": category,
         "size": size,
+        "available_sizes": [size],
         "color": color,
+        "available_colors": [color],
         "price_usd": round(price_val, 2),
+        "original_price": None,
+        "collections": ["New Arrivals"],
+        "description": f"{product_name} ({color}, Size {size}) stocked at {store_rec['store_name']}.",
+        "images": [fallback_img],
         "store_id": store_id,
         "store_name": store_rec["store_name"],
         "stock_qty": max(0, stock_qty),
@@ -1672,13 +2502,14 @@ def manager_receive_shipment(shipment_id):
 def vendor_dashboard():
     user = get_current_user()
     all_shipments = store.list_items("shipments")
+    all_inventory = store.list_items("inventory")
     if user["role"] == "vendor":
         shipments = [s for s in all_shipments if s.get("vendor_id") == user["user_id"]]
+        inventory = [i for i in all_inventory if i.get("vendor_id") == user["user_id"]]
     else:
         shipments = all_shipments
-
+        inventory = all_inventory
     shipments.sort(key=lambda x: x.get("created_at", ""), reverse=True)
-    inventory = store.list_items("inventory")
     price_by_inv = {i["inventory_id"]: float(i.get("price_usd", 0)) for i in inventory}
     for shp in shipments:
         unit_price = price_by_inv.get(shp.get("inventory_id"), 0.0)
@@ -1700,7 +2531,7 @@ def vendor_dashboard():
     return render_template(
         "vendor_dashboard.html",
         shipments=shipments,
-        inventory=inventory,
+        inventory=[enrich_product(i) for i in inventory],
         pending_count=pending_count,
         in_transit_count=in_transit_count,
         delivered_count=delivered_count,
@@ -1712,10 +2543,15 @@ def vendor_dashboard():
 @app.route("/vendor/shipment/update/<shipment_id>", methods=["POST"])
 @role_required("vendor", "admin")
 def vendor_update_shipment(shipment_id):
+    user = get_current_user()
     shipment = store.get_item("shipments", shipment_id)
     if not shipment:
         flash("Shipment record not found.", "danger")
         return redirect(url_for("vendor_dashboard"))
+
+    if user.get("role") == "vendor" and shipment.get("vendor_id") != user.get("user_id"):
+        flash("Access denied: you can only manage your own assigned shipments.", "danger")
+        return redirect(url_for("vendor_dashboard")), 403
 
     new_status = request.form.get("status", shipment.get("status"))
     tracking_number = request.form.get("tracking_number", "").strip()

@@ -1,62 +1,117 @@
 {% extends "base.html" %}
-{% block title %}StyleLane | Enterprise Retail Inventory Dashboard{% endblock %}
+{% block title %}STYLELANE | Zara US Luxury Fashion Storefront{% endblock %}
 
 {% block extra_css %}
 <style>
-  .hero-banner {
-    background: linear-gradient(135deg, #111111 0%, #24201A 100%);
-    color: #FAF9F6;
-    border-radius: 14px;
-    padding: 2rem 2.25rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1.75rem;
-    flex-wrap: wrap;
+  .editorial-hero {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    background: linear-gradient(135deg, #141311 0%, #26221C 100%);
+    color: #FAF8F4;
+    border-radius: 16px;
+    overflow: hidden;
     border: 1px solid #3A342A;
-    box-shadow: 0 10px 30px rgba(17, 17, 17, 0.12);
+    box-shadow: 0 14px 36px rgba(17, 17, 17, 0.14);
   }
-  .hero-content {
-    max-width: 680px;
+  .hero-copy {
+    padding: 2.6rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
   }
   .hero-eyebrow {
     display: inline-block;
+    width: fit-content;
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.16em;
     color: #E2C98A;
-    border: 1px solid rgba(226, 201, 138, 0.38);
-    padding: 0.26rem 0.75rem;
+    border: 1px solid rgba(226, 201, 138, 0.4);
+    padding: 0.28rem 0.8rem;
     border-radius: 999px;
-    margin-bottom: 0.75rem;
   }
-  .hero-banner h1 {
-    font-size: 2rem;
-    line-height: 1.18;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.55rem;
-    font-weight: 700;
+  .hero-copy h1 {
+    font-family: var(--font-serif);
+    font-size: 2.85rem;
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
-  .hero-banner p {
-    color: #D7D1C5;
+  .hero-copy p {
+    color: #D8D2C6;
     font-size: 0.96rem;
-    line-height: 1.55;
+    max-width: 520px;
   }
-  .hero-actions {
+  .hero-cta {
     display: flex;
     gap: 0.75rem;
     flex-wrap: wrap;
+    margin-top: 0.35rem;
+  }
+  .hero-btn-ghost {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FAF8F4;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+  .hero-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .hero-lookbook {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: #1C1A16;
+  }
+  .hero-lookbook-img {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    max-height: 360px;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 10px;
+    display: block;
+  }
+
+  .dept-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .dept-tile {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    display: block;
+    box-shadow: var(--shadow);
+  }
+  .dept-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.4s ease;
+  }
+  .dept-tile:hover img { transform: scale(1.06); }
+  .dept-label {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 1.4rem 0.75rem 0.7rem;
+    background: linear-gradient(transparent, rgba(17, 17, 17, 0.82));
+    color: #FAF8F4;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-  }
-  .hero-btn-secondary {
-    background: rgba(255, 255, 255, 0.06);
-    color: #FAF9F6;
-    border: 1px solid rgba(255, 255, 255, 0.26);
-  }
-  .hero-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.42);
   }
 
   .section-head {
@@ -68,45 +123,35 @@
     flex-wrap: wrap;
   }
   .section-head h2 {
-    font-size: 1.22rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
+    font-family: var(--font-serif);
+    font-size: 1.85rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
   }
   .section-head p {
     color: var(--ink-muted);
-    font-size: 0.88rem;
-    margin-top: 0.15rem;
+    font-size: 0.9rem;
+    margin-top: 0.2rem;
   }
 
   .role-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 1.25rem;
+    padding: 1.2rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.9rem;
+    gap: 0.8rem;
     box-shadow: var(--shadow);
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
-  .role-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-hover);
-    border-color: #CFC7B7;
-  }
-  .role-card h3 {
-    margin-top: 0.65rem;
-    font-size: 1.02rem;
-    font-weight: 700;
-  }
-  .role-card p {
-    font-size: 0.85rem;
-    color: var(--ink-muted);
-    margin-top: 0.35rem;
-  }
+  .role-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .role-card h3 { margin-top: 0.5rem; font-size: 1rem; font-weight: 700; }
+  .role-card p { font-size: 0.84rem; color: var(--ink-muted); margin-top: 0.3rem; }
   .role-footer {
-    padding-top: 0.75rem;
+    padding-top: 0.7rem;
     border-top: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
@@ -114,131 +159,143 @@
     font-size: 0.8rem;
   }
 
-  .search-input {
-    max-width: 260px;
-    min-width: 200px;
+  @media (max-width: 1024px) {
+    .editorial-hero { grid-template-columns: 1fr; }
+    .dept-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-
-  @media (max-width: 768px) {
-    .hero-banner {
-      padding: 1.5rem 1.35rem;
-    }
-    .hero-banner h1 {
-      font-size: 1.55rem;
-    }
-    .search-input {
-      max-width: 100%;
-      width: 100%;
-    }
+  @media (max-width: 640px) {
+    .hero-copy { padding: 1.65rem 1.35rem; }
+    .hero-copy h1 { font-size: 2.1rem; }
+    .dept-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-lookbook-img { min-height: 200px; }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<section class="hero-banner">
-  <div class="hero-content">
-    <span class="hero-eyebrow">StyleLane Enterprise Retail &bull; Zara US Catalog</span>
-    <h1>Multi-Store Inventory &amp; Replenishment Control</h1>
+<section class="editorial-hero">
+  <div class="hero-copy">
+    <span class="hero-eyebrow">Autumn / Winter &bull; Zara US Atelier</span>
+    <h1>Refined Silhouettes, Curated Across Flagship Stores</h1>
     <p>
-      Monitor real-time store stock levels, automate low-stock restock alerts, coordinate vendor shipments,
-      and track retail valuations in INR across all flagship locations.
+      Explore our complete Zara US collection of outerwear, tailored suiting, footwear, leather bags,
+      and junior fashion &mdash; with real-time store stock and seamless in-store pickup in INR (&#8377;).
     </p>
+    <div class="hero-cta">
+      <a href="#catalog" class="btn btn-accent">Shop Full Collection</a>
+      <a href="{{ url_for('shop', category='New Arrivals') }}" class="btn hero-btn-ghost">New Arrivals</a>
+      <a href="{{ url_for('shop', category='Sale') }}" class="btn hero-btn-ghost">Seasonal Sale</a>
+    </div>
   </div>
-  <div class="hero-actions">
-    {% if current_user %}
-      <a href="{{ url_for('dashboard_router') }}" class="btn btn-accent">Open My Dashboard</a>
-    {% else %}
-      <a href="{{ url_for('login') }}" class="btn btn-accent">Access Workspace</a>
-    {% endif %}
-    <a href="#zara-preview" class="btn hero-btn-secondary">Live Inventory</a>
+  <div class="hero-lookbook">
+    <img src="https://images.unsplash.com/photo-1633821879282-0c4e91f96232?auto=format&fit=crop&w=900&q=85" alt="Women Camel Coat" class="hero-lookbook-img" onerror="handleImgFallback(this, 'Women Atelier')">
+    <img src="https://images.unsplash.com/photo-1593030942428-a5451dca4b42?auto=format&fit=crop&w=900&q=85" alt="Men Tailored Suiting" class="hero-lookbook-img" onerror="handleImgFallback(this, 'Men Tailoring')">
   </div>
 </section>
 
-<section class="grid grid-4 mt-2">
-  <div class="kpi-card">
-    <div class="kpi-top">
-      <div class="kpi-label">Zara US SKUs Tracked</div>
-      <span class="kpi-tag">Catalog</span>
-    </div>
-    <div class="kpi-value">{{ total_skus }}</div>
-    <div class="kpi-sub">Across {{ stores|length }} flagship store locations</div>
-  </div>
-
-  <div class="kpi-card kpi-gold">
-    <div class="kpi-top">
-      <div class="kpi-label">Total Stock Units</div>
-      <span class="kpi-tag">INR Valuation</span>
-    </div>
-    <div class="kpi-value">{{ total_units }}</div>
-    <div class="kpi-sub num">Valuation: <strong>{{ total_catalog_value|inr }}</strong></div>
-  </div>
-
-  <div class="kpi-card kpi-danger">
-    <div class="kpi-top">
-      <div class="kpi-label">Low-Stock Alerts</div>
-      <span class="kpi-tag">Attention</span>
-    </div>
-    <div class="kpi-value" style="color: var(--danger-ink);">{{ low_stock_count }}</div>
-    <div class="kpi-sub">{{ open_alerts }} open restock alert records</div>
-  </div>
-
-  <div class="kpi-card">
-    <div class="kpi-top">
-      <div class="kpi-label">Active Shipments</div>
-      <span class="kpi-tag">Logistics</span>
-    </div>
-    <div class="kpi-value">{{ active_shipments }}</div>
-    <div class="kpi-sub">Vendor-to-store replenishment</div>
-  </div>
-</section>
-
-<section id="zara-preview" class="card mt-2">
-  <div class="card-header">
+<section class="mt-3">
+  <div class="section-head">
     <div>
-      <h2 class="card-title">Zara US Live Inventory</h2>
-      <p style="font-size:0.85rem; color:var(--ink-muted);">Real-time SKU availability, unit pricing in INR, and reorder thresholds across stores.</p>
+      <h2>Shop by Category</h2>
+      <p>Discover curated edits for Women, Men, Kids, Shoes, Bags, and Accessories.</p>
     </div>
-    <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap;">
-      <input id="home-inv-search" class="search-input" type="text" placeholder="Search SKU, product, or store..." onkeyup="filterTableRows('home-inv-search', 'home-inv-table')">
-      <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Sign In to Manage</a>
+    <a href="{{ url_for('shop') }}" class="btn btn-outline btn-sm">View All {{ total_skus }} Pieces</a>
+  </div>
+  <div class="dept-strip">
+    <a href="{{ url_for('shop', category='Women') }}" class="dept-tile">
+      <img src="https://images.unsplash.com/photo-1747815065172-a3234582223e?auto=format&fit=crop&w=700&q=85" alt="Women" onerror="handleImgFallback(this, 'Women')">
+      <span class="dept-label"><span>Women</span><span>&rarr;</span></span>
+    </a>
+    <a href="{{ url_for('shop', category='Men') }}" class="dept-tile">
+      <img src="https://images.unsplash.com/photo-1592878904946-b3cd8ae243d0?auto=format&fit=crop&w=700&q=85" alt="Men" onerror="handleImgFallback(this, 'Men')">
+      <span class="dept-label"><span>Men</span><span>&rarr;</span></span>
+    </a>
+    <a href="{{ url_for('shop', category='Kids') }}" class="dept-tile">
+      <img src="https://images.unsplash.com/photo-1768383235583-99e9d8c836b0?auto=format&fit=crop&w=700&q=85" alt="Kids" onerror="handleImgFallback(this, 'Kids')">
+      <span class="dept-label"><span>Kids</span><span>&rarr;</span></span>
+    </a>
+    <a href="{{ url_for('shop', category='Shoes') }}" class="dept-tile">
+      <img src="https://images.unsplash.com/photo-1706587161985-abec97ad6af8?auto=format&fit=crop&w=700&q=85" alt="Shoes" onerror="handleImgFallback(this, 'Shoes')">
+      <span class="dept-label"><span>Shoes</span><span>&rarr;</span></span>
+    </a>
+    <a href="{{ url_for('shop', category='Bags') }}" class="dept-tile">
+      <img src="https://images.unsplash.com/photo-1637759292654-a12cb2be085e?auto=format&fit=crop&w=700&q=85" alt="Bags" onerror="handleImgFallback(this, 'Bags')">
+      <span class="dept-label"><span>Bags</span><span>&rarr;</span></span>
+    </a>
+    <a href="{{ url_for('shop', category='Accessories') }}" class="dept-tile">
+      <img src="https://images.unsplash.com/photo-1612902457652-33aff0a641fa?auto=format&fit=crop&w=700&q=85" alt="Accessories" onerror="handleImgFallback(this, 'Accessories')">
+      <span class="dept-label"><span>Accessories</span><span>&rarr;</span></span>
+    </a>
+  </div>
+</section>
+
+<section id="catalog" class="mt-3">
+  <div class="section-head">
+    <div>
+      <h2>The Zara US Collection</h2>
+      <p>Showing {{ inventory|length }} curated pieces &bull; Live store availability &amp; INR pricing.</p>
     </div>
   </div>
-  <div class="table-wrap">
-    <table id="home-inv-table">
-      <thead>
-        <tr>
-          <th>SKU</th>
-          <th>Product</th>
-          <th>Section / Category</th>
-          <th>Store</th>
-          <th>Unit Price (&#8377;)</th>
-          <th>Stock</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in inventory %}
-        <tr>
-          <td><strong>{{ item.sku }}</strong></td>
-          <td>
-            <div style="font-weight:600;">{{ item.product_name }}</div>
-            <div style="font-size:0.78rem; color:var(--ink-muted);">{{ item.color }} &bull; Size {{ item.size }}</div>
-          </td>
-          <td>{{ item.section }} / {{ item.category }}</td>
-          <td>{{ item.store_name }}</td>
-          <td class="num"><strong>{{ item.price_usd|inr }}</strong></td>
-          <td class="num">{{ item.stock_qty }} <span style="color:var(--ink-muted); font-size:0.78rem;">(min {{ item.reorder_threshold }})</span></td>
-          <td>
-            {% if item.stock_qty <= item.reorder_threshold %}
-              <span class="badge badge-danger">Low Stock Alert</span>
-            {% else %}
-              <span class="badge badge-success">Available</span>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+
+  {% set filter_endpoint = 'index' %}
+  {% include "_catalog_filters.html" %}
+
+  <div class="product-grid">
+    {% for item in inventory %}
+      {% include "_product_card.html" %}
+    {% else %}
+      <div class="card" style="grid-column:1 / -1; text-align:center; padding:3rem;">
+        <h3 style="margin-bottom:0.4rem;">No pieces match your current filters</h3>
+        <p style="color:var(--ink-muted); margin-bottom:1rem;">Try clearing one or more filters to browse the complete Zara US collection.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">Reset All Filters</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mt-3">
+  <div class="section-head">
+    <div>
+      <h2>Live Store Operations Summary</h2>
+      <p>Real-time inventory health and replenishment overview across {{ stores|length }} flagship stores.</p>
+    </div>
+  </div>
+  <div class="grid grid-4">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-label">Zara US SKUs Tracked</div>
+        <span class="kpi-tag">Catalog</span>
+      </div>
+      <div class="kpi-value">{{ total_skus }}</div>
+      <div class="kpi-sub">Across {{ stores|length }} flagship locations</div>
+    </div>
+
+    <div class="kpi-card kpi-gold">
+      <div class="kpi-top">
+        <div class="kpi-label">Total Stock Units</div>
+        <span class="kpi-tag">INR Valuation</span>
+      </div>
+      <div class="kpi-value">{{ total_units }}</div>
+      <div class="kpi-sub num">Valuation: <strong>{{ total_catalog_value|inr }}</strong></div>
+    </div>
+
+    <div class="kpi-card kpi-danger">
+      <div class="kpi-top">
+        <div class="kpi-label">Low-Stock Alerts</div>
+        <span class="kpi-tag">Attention</span>
+      </div>
+      <div class="kpi-value" style="color:var(--danger-ink);">{{ low_stock_count }}</div>
+      <div class="kpi-sub">{{ open_alerts }} open restock alert records</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-label">Active Shipments</div>
+        <span class="kpi-tag">Logistics</span>
+      </div>
+      <div class="kpi-value">{{ active_shipments }}</div>
+      <div class="kpi-sub">Vendor-to-store replenishment</div>
+    </div>
   </div>
 </section>
 
@@ -246,7 +303,7 @@
   <div class="section-head">
     <div>
       <h2>Role-Based Workspaces</h2>
-      <p>Dedicated operational views for shoppers, store managers, suppliers, and administrators.</p>
+      <p>Dedicated portals for shoppers, store managers, suppliers, and enterprise administrators.</p>
     </div>
     <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Sign In to Workspace</a>
   </div>
@@ -254,11 +311,11 @@
     <div class="role-card">
       <div>
         <span class="badge badge-info">Customer</span>
-        <h3>Retail Storefront</h3>
-        <p>Browse Zara US apparel by store location, verify real-time stock, and place orders.</p>
+        <h3>Luxury Storefront</h3>
+        <p>Browse Zara US collections, reserve for in-store pickup, and track orders.</p>
       </div>
       <div class="role-footer">
-        <span style="color:var(--ink-muted);"><code>customer@stylelane.io</code></span>
+        <span style="color:var(--ink-muted);">Shopper Access</span>
         <a href="{{ url_for('login') }}" style="font-weight:600;">Sign In &rarr;</a>
       </div>
     </div>
@@ -266,11 +323,11 @@
     <div class="role-card">
       <div>
         <span class="badge badge-warning">Store Manager</span>
-        <h3>Store Stock Operations</h3>
-        <p>Audit inventory levels, trigger low-stock restock alerts, and receive vendor deliveries.</p>
+        <h3>Store Stock Ops</h3>
+        <p>Audit store stock, trigger Amazon SNS low-stock alerts, and receive deliveries.</p>
       </div>
       <div class="role-footer">
-        <span style="color:var(--ink-muted);"><code>manager.nyc@stylelane.io</code></span>
+        <span style="color:var(--ink-muted);">Store Operations</span>
         <a href="{{ url_for('login') }}" style="font-weight:600;">Sign In &rarr;</a>
       </div>
     </div>
@@ -278,11 +335,11 @@
     <div class="role-card">
       <div>
         <span class="badge badge-success">Vendor</span>
-        <h3>Supplier Fulfillment</h3>
-        <p>Review incoming purchase orders, assign carrier tracking, and dispatch replenishment.</p>
+        <h3>Supplier Portal</h3>
+        <p>Fulfill store restock orders, assign carrier tracking, and dispatch inventory.</p>
       </div>
       <div class="role-footer">
-        <span style="color:var(--ink-muted);"><code>vendor@stylelane.io</code></span>
+        <span style="color:var(--ink-muted);">Supply Chain</span>
         <a href="{{ url_for('login') }}" style="font-weight:600;">Sign In &rarr;</a>
       </div>
     </div>
@@ -290,11 +347,11 @@
     <div class="role-card">
       <div>
         <span class="badge badge-neutral">Administrator</span>
-        <h3>Enterprise Governance</h3>
-        <p>Manage user roles, store locations, automated alert logs, and INR inventory reports.</p>
+        <h3>Admin &amp; AWS Cloud</h3>
+        <p>Manage RBAC users, stores, DynamoDB sync, SNS notifications, and INR analytics.</p>
       </div>
       <div class="role-footer">
-        <span style="color:var(--ink-muted);"><code>admin@stylelane.io</code></span>
+        <span style="color:var(--ink-muted);">Restricted Access</span>
         <a href="{{ url_for('login') }}" style="font-weight:600;">Sign In &rarr;</a>
       </div>
     </div>

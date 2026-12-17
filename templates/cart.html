@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Shopping Bag & Checkout | STYLELANE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cart-layout {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .cart-row {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .cart-row:last-child { border-bottom: none; }
+  .cart-img {
+    width: 82px;
+    height: 108px;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: center top;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    flex-shrink: 0;
+  }
+  @media (max-width: 900px) {
+    .cart-layout { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title font-serif" style="font-size:2.1rem;">Shopping Bag &amp; Checkout</h1>
+    <p class="page-subtitle">Review your selected Zara US pieces, adjust quantities, or reserve for in-store pickup.</p>
+  </div>
+  <a href="{{ url_for('shop') }}" class="btn btn-outline btn-sm">Continue Shopping</a>
+</div>
+
+{% if cart_items %}
+<div class="cart-layout">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Bag Items ({{ cart_count }})</h2>
+    </div>
+    {% for entry in cart_items %}
+      {% set p = entry.product %}
+      <div class="cart-row">
+        <div style="display:flex; gap:1rem; align-items:center; flex:1; min-width:240px;">
+          <a href="{{ url_for('product_detail', inventory_id=p.inventory_id) }}">
+            <img src="{{ p.primary_image }}" alt="{{ p.product_name }}" class="cart-img" onerror="handleImgFallback(this, '{{ p.product_name|e }}')">
+          </a>
+          <div>
+            <a href="{{ url_for('product_detail', inventory_id=p.inventory_id) }}" style="font-weight:700; font-size:1rem;">{{ p.product_name }}</a>
+            <div style="font-size:0.8rem; color:var(--ink-muted); margin-top:0.2rem;">
+              SKU: <code>{{ p.sku }}</code> &bull; Size <strong>{{ entry.size }}</strong> &bull; {{ entry.color }}
+            </div>
+            <div style="font-size:0.8rem; color:var(--ink-muted); margin-top:0.15rem;">
+              Store: {{ p.store_name }} &bull; <span class="badge badge-neutral">{{ entry.fulfillment }}</span>
+            </div>
+            <div class="num" style="font-size:0.88rem; font-weight:600; margin-top:0.35rem;">
+              Unit Price: {{ p.price_usd|inr }}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap;">
+          <form method="POST" action="{{ url_for('update_cart') }}" style="display:flex; gap:0.35rem; align-items:center;">
+            <input type="hidden" name="key" value="{{ entry.key }}">
+            <input type="number" name="quantity" value="{{ entry.quantity }}" min="1" max="{{ p.stock_qty }}" style="width:68px;">
+            <button type="submit" class="btn btn-outline btn-sm">Update</button>
+          </form>
+          <div class="num" style="font-weight:700; min-width:100px; text-align:right;">{{ entry.line_total|inr }}</div>
+          <form method="POST" action="{{ url_for('remove_from_cart') }}">
+            <input type="hidden" name="key" value="{{ entry.key }}">
+            <button type="submit" class="btn btn-outline btn-sm" style="color:var(--danger-ink);">Remove</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2 class="card-title mb-1">Order Summary (INR)</h2>
+    <div style="display:flex; flex-direction:column; gap:0.65rem; font-size:0.92rem; padding:0.75rem 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between;">
+        <span style="color:var(--ink-muted);">Subtotal</span>
+        <strong class="num">{{ subtotal|inr }}</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span style="color:var(--ink-muted);">Shipping</span>
+        <strong class="num">
+          {% if shipping_fee == 0 %}
+            <span style="color:var(--success-ink);">Complimentary</span>
+          {% else %}
+            {{ shipping_fee|inr }}
+          {% endif %}
+        </strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:1.12rem; padding-top:0.4rem; border-top:1px solid var(--border);">
+        <strong>Grand Total</strong>
+        <strong class="num">{{ grand_total|inr }}</strong>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('checkout') }}" style="display:flex; flex-direction:column; gap:0.9rem; margin-top:1rem;">
+      <div class="form-group">
+        <label for="checkout-fulfillment">Fulfillment Method</label>
+        <select id="checkout-fulfillment" name="fulfillment">
+          <option value="Delivery">Home Delivery</option>
+          <option value="In-Store Pickup">Reserve for In-Store Pickup</option>
+        </select>
+      </div>
+      {% if current_user %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Confirm &amp; Place Order ({{ grand_total|inr }})</button>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-accent" style="width:100%;">Sign In to Complete Order</a>
+        <p style="font-size:0.78rem; color:var(--ink-muted); text-align:center;">
+          Sign in or create a Customer account to complete your order.
+        </p>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="card" style="text-align:center; padding:3.5rem 1.5rem;">
+  <h2 class="font-serif" style="font-size:1.85rem; margin-bottom:0.5rem;">Your Shopping Bag is Empty</h2>
+  <p style="color:var(--ink-muted); margin-bottom:1.25rem;">Discover timeless outerwear, denim, footwear, and accessories from the Zara US Atelier.</p>
+  <a href="{{ url_for('shop') }}" class="btn btn-primary">Explore Collections</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: stylelane-inventory
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: USE_AWS
+        value: "false"
+      - key: AWS_REGION
+        value: "us-east-1"
+      - key: STYLELANE_ADMIN_PASSWORD
+        sync: false
+      - key: STYLELANE_MANAGER_PASSWORD
+        sync: false
+      - key: STYLELANE_VENDOR_PASSWORD
+        sync: false
+      - key: STYLELANE_CUSTOMER_PASSWORD
+        sync: false

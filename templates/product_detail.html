@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+{% block title %}{{ product.product_name }} | STYLELANE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .breadcrumb {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+
+  .pdp-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 2.25rem;
+    align-items: start;
+  }
+  .pdp-gallery {
+    display: grid;
+    grid-template-columns: 86px 1fr;
+    gap: 0.85rem;
+    align-items: start;
+  }
+  .pdp-thumbs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .pdp-thumb {
+    width: 86px;
+    aspect-ratio: 3 / 4;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    cursor: pointer;
+    background: var(--surface-muted);
+    padding: 0;
+  }
+  .pdp-thumb.active { border-color: var(--ink); }
+  .pdp-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .pdp-main-frame {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .pdp-main-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  .pdp-info {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  .pdp-title {
+    font-family: var(--font-serif);
+    font-size: 2.2rem;
+    line-height: 1.12;
+    font-weight: 600;
+  }
+  .pdp-price-bar {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .pdp-price { font-size: 1.55rem; font-weight: 700; }
+  .pdp-mrp { font-size: 1.05rem; color: var(--ink-muted); text-decoration: line-through; }
+
+  .option-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-bottom: 0.45rem;
+    display: block;
+  }
+  .pill-group {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .choice-pill {
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .choice-pill:hover { border-color: var(--ink); }
+  .choice-pill.active {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+  }
+
+  .qty-box {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .qty-btn {
+    width: 36px;
+    height: 38px;
+    border: none;
+    background: var(--bg);
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .qty-btn:hover { background: var(--surface-muted); }
+  .qty-input {
+    width: 56px;
+    border: none;
+    text-align: center;
+    font-weight: 700;
+    padding: 0.4rem 0;
+  }
+
+  .store-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.95rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 960px) {
+    .pdp-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 580px) {
+    .pdp-gallery { grid-template-columns: 1fr; }
+    .pdp-thumbs { flex-direction: row; order: 2; }
+    .pdp-thumb { width: 68px; }
+    .pdp-title { font-size: 1.75rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb">
+  <a href="{{ url_for('index') }}">Home</a>
+  <span>/</span>
+  <a href="{{ url_for('shop', category=product.section) }}">{{ product.section }}</a>
+  <span>/</span>
+  <a href="{{ url_for('shop', category=product.category) }}">{{ product.category }}</a>
+  <span>/</span>
+  <span style="color:var(--ink); font-weight:600;">{{ product.product_name }}</span>
+</nav>
+
+<div class="pdp-grid">
+  <div class="pdp-gallery">
+    <div class="pdp-thumbs">
+      {% for img_url in product.images %}
+        <button type="button" class="pdp-thumb {% if loop.first %}active{% endif %}" onclick="switchMainImage(this, '{{ img_url }}')">
+          <img src="{{ img_url }}" alt="{{ product.product_name }} view {{ loop.index }}" onerror="handleImgFallback(this, '{{ product.product_name|e }}')">
+        </button>
+      {% endfor %}
+    </div>
+    <div class="pdp-main-frame">
+      <img id="pdp-main-img" src="{{ product.primary_image }}" alt="{{ product.product_name }}" onerror="handleImgFallback(this, '{{ product.product_name|e }}')">
+    </div>
+  </div>
+
+  <div class="pdp-info">
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <span style="font-size:0.76rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-dark); font-weight:700;">
+          {{ product.section }} &bull; {{ product.category }} &bull; {{ product.season }}
+        </span>
+        <span style="font-size:0.78rem; color:var(--ink-muted);">SKU: <code>{{ product.sku }}</code></span>
+      </div>
+      <h1 class="pdp-title" style="margin-top:0.4rem;">{{ product.product_name }}</h1>
+    </div>
+
+    <div class="pdp-price-bar">
+      <span class="pdp-price num">{{ product.price_usd|inr }}</span>
+      {% if product.original_price %}
+        <span class="pdp-mrp num">{{ product.original_price|inr }}</span>
+        <span class="badge badge-danger">Save {{ (product.original_price - product.price_usd)|inr }}</span>
+      {% endif %}
+      <span style="font-size:0.78rem; color:var(--ink-muted);">Inclusive of all taxes (INR)</span>
+    </div>
+
+    <p style="font-size:0.93rem; color:var(--charcoal); line-height:1.65;">
+      {{ product.description }}
+    </p>
+
+    <div class="store-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <div>
+          <strong>Flagship Stock:</strong> {{ product.store_name }}
+          {% if store_info %}<div style="font-size:0.78rem; color:var(--ink-muted);">{{ store_info.address }}</div>{% endif %}
+        </div>
+        {% if product.stock_qty == 0 %}
+          <span class="badge badge-danger">Out of Stock</span>
+        {% elif product.stock_qty <= product.reorder_threshold %}
+          <span class="badge badge-warning">Low Stock ({{ product.stock_qty }} units left)</span>
+        {% else %}
+          <span class="badge badge-success">In Stock ({{ product.stock_qty }} units)</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('add_to_cart') }}" style="display:flex; flex-direction:column; gap:1rem;">
+      <input type="hidden" name="inventory_id" value="{{ product.inventory_id }}">
+      <input type="hidden" id="selected-size" name="size" value="{{ product.size }}">
+      <input type="hidden" id="selected-color" name="color" value="{{ product.color }}">
+
+      <div>
+        <span class="option-label">Select Size</span>
+        <div class="pill-group" id="size-pills">
+          {% for sz in product.available_sizes %}
+            <button type="button" class="choice-pill {% if sz == product.size or (loop.first and product.size not in product.available_sizes) %}active{% endif %}"
+                    onclick="selectOption('size', '{{ sz }}', this, 'size-pills')">
+              {{ sz }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <span class="option-label">Select Colour</span>
+        <div class="pill-group" id="color-pills">
+          {% for col in product.available_colors %}
+            <button type="button" class="choice-pill {% if col == product.color or (loop.first and product.color not in product.available_colors) %}active{% endif %}"
+                    onclick="selectOption('color', '{{ col }}', this, 'color-pills')">
+              {{ col }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: auto 1fr; gap:1rem; align-items:end;">
+        <div>
+          <span class="option-label">Quantity</span>
+          <div class="qty-box">
+            <button type="button" class="qty-btn" onclick="stepQty(-1)">&minus;</button>
+            <input id="pdp-qty" name="quantity" type="number" class="qty-input" value="1" min="1" max="{{ [product.stock_qty, 1]|max }}">
+            <button type="button" class="qty-btn" onclick="stepQty(1)">+</button>
+          </div>
+        </div>
+        <div>
+          <label class="option-label" for="pdp-fulfillment">Fulfillment Option</label>
+          <select id="pdp-fulfillment" name="fulfillment">
+            <option value="Delivery">Home Delivery (Complimentary over &#8377;2,999.00)</option>
+            <option value="In-Store Pickup">Reserve for In-Store Pickup ({{ product.store_name }})</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap; padding-top:0.35rem;">
+        {% if product.stock_qty > 0 %}
+          <button type="submit" name="action" value="cart" class="btn btn-primary" style="flex:1;">Add to Cart</button>
+          <button type="submit" name="action" value="buy_now" class="btn btn-accent" style="flex:1;">Buy Now</button>
+        {% else %}
+          <button type="button" class="btn btn-outline" disabled style="flex:1; opacity:0.6;">Currently Out of Stock</button>
+        {% endif %}
+        {% set is_saved = product.inventory_id in wishlist_ids %}
+        <button type="button" class="btn btn-outline {% if is_saved %}saved{% endif %}" onclick="toggleWishlistAjax(this, '{{ product.inventory_id }}')">
+          {{ '&#9829; Saved' if is_saved else '&#9825; Wishlist' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<section class="mt-3">
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1rem;">
+    <div>
+      <h2 class="font-serif" style="font-size:1.75rem; font-weight:600;">You May Also Like</h2>
+      <p style="font-size:0.88rem; color:var(--ink-muted);">Curated complementary pieces from the Zara US Atelier.</p>
+    </div>
+    <a href="{{ url_for('shop') }}" class="btn btn-outline btn-sm">Explore Storefront</a>
+  </div>
+  <div class="product-grid">
+    {% for item in related_products %}
+      {% include "_product_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function switchMainImage(btn, url) {
+    const mainImg = document.getElementById("pdp-main-img");
+    if (mainImg) {
+      mainImg.dataset.fallbackApplied = "0";
+      mainImg.src = url;
+    }
+    document.querySelectorAll(".pdp-thumb").forEach(el => el.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function selectOption(type, value, btn, groupId) {
+    const input = document.getElementById(type === "size" ? "selected-size" : "selected-color");
+    if (input) input.value = value;
+    document.querySelectorAll("#" + groupId + " .choice-pill").forEach(el => el.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function stepQty(delta) {
+    const input = document.getElementById("pdp-qty");
+    if (!input) return;
+    const min = parseInt(input.min || "1", 10);
+    const max = parseInt(input.max || "99", 10);
+    const next = Math.min(max, Math.max(min, (parseInt(input.value || "1", 10) || 1) + delta));
+    input.value = next;
+  }
+</script>
+{% endblock %}

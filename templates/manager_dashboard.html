@@ -78,8 +78,13 @@
         {% for item in inventory %}
           <tr>
             <td>
-              <strong>{{ item.sku }}</strong> &mdash; {{ item.product_name }}
-              <div style="font-size:0.78rem; color:var(--ink-muted);">{{ item.section }} / {{ item.category }} &bull; {{ item.color }} ({{ item.size }})</div>
+              <div style="display:flex; gap:0.75rem; align-items:center;">
+                <img src="{{ item.primary_image }}" alt="{{ item.product_name }}" class="thumb-sm" onerror="handleImgFallback(this, '{{ item.product_name|e }}')">
+                <div>
+                  <strong>{{ item.sku }}</strong> &mdash; <a href="{{ url_for('product_detail', inventory_id=item.inventory_id) }}" style="text-decoration:underline;">{{ item.product_name }}</a>
+                  <div style="font-size:0.78rem; color:var(--ink-muted);">{{ item.section }} / {{ item.category }} &bull; {{ item.color }} ({{ item.size }})</div>
+                </div>
+              </div>
             </td>
             <td>{{ item.store_name }}</td>
             <td class="num"><strong>{{ item.price_usd|inr }}</strong></td>
@@ -196,9 +201,10 @@
       <div class="form-group">
         <label>Section</label>
         <select name="section">
-          <option>Woman</option>
-          <option>Man</option>
-          <option>TRF</option>
+          <option>Women</option>
+          <option>Men</option>
+          <option>Kids</option>
+          <option>Accessories</option>
         </select>
       </div>
       <div class="form-group">

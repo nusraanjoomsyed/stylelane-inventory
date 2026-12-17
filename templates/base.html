@@ -3,15 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}StyleLane | Retail &amp; Inventory Management{% endblock %}</title>
+  <title>{% block title %}STYLELANE | Zara US Luxury Fashion &amp; Retail Cloud{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #FAF9F6;
+      --bg: #FAF8F4;
       --surface: #FFFFFF;
       --surface-muted: #F3EFE7;
+      --surface-warm: #EDE7DC;
       --ink: #111111;
-      --ink-muted: #5C5B57;
-      --border: #E5DFD3;
+      --charcoal: #2C2A27;
+      --ink-muted: #66625B;
+      --border: #E6E0D4;
       --accent: #B89B5E;
       --accent-dark: #8C723D;
       --success-bg: #E8F5EE;
@@ -23,14 +28,16 @@
       --info-bg: #EAF2FE;
       --info-ink: #175CD3;
       --radius: 12px;
-      --shadow: 0 2px 14px rgba(17, 17, 17, 0.045);
-      --shadow-hover: 0 8px 24px rgba(17, 17, 17, 0.08);
+      --shadow: 0 4px 20px rgba(17, 17, 17, 0.045);
+      --shadow-hover: 0 12px 32px rgba(17, 17, 17, 0.09);
+      --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--font-sans);
       background-color: var(--bg);
       color: var(--ink);
       line-height: 1.55;
@@ -42,25 +49,23 @@
 
     a { color: inherit; text-decoration: none; }
 
-    .num {
-      font-variant-numeric: tabular-nums;
-    }
+    .num { font-variant-numeric: tabular-nums; }
+    .font-serif { font-family: var(--font-serif); }
 
-    /* Top Status Strip */
+    /* Top Announcement Strip */
     .cloud-strip {
       background: var(--ink);
       color: #EAE6DC;
-      font-size: 0.76rem;
-      padding: 0.42rem 1.5rem;
+      font-size: 0.74rem;
+      padding: 0.45rem 1.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 0.5rem;
-      letter-spacing: 0.025em;
-      border-bottom: 1px solid rgba(184, 155, 94, 0.28);
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid rgba(184, 155, 94, 0.25);
     }
-
     .cloud-dot {
       display: inline-block;
       width: 7px;
@@ -72,93 +77,187 @@
     }
     .cloud-dot.live { background: #22C55E; }
 
-    /* Main Navbar */
+    /* Sticky Luxury Navbar */
     .navbar {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 80;
     }
-
     .nav-inner {
-      max-width: 1320px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: 0.9rem 1.5rem;
+      padding: 0.85rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
     }
-
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.7rem;
       font-weight: 700;
-      font-size: 1.25rem;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
+      white-space: nowrap;
     }
-
     .brand-mark {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       background: var(--ink);
-      color: var(--bg);
+      color: #FAF8F4;
       display: grid;
       place-items: center;
       border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 800;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
       border: 1px solid var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+    .brand-title { font-size: 1.12rem; }
+    .brand-sub {
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      color: var(--accent-dark);
+      font-weight: 600;
+      margin-top: 2px;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.2rem;
       flex-wrap: wrap;
+      justify-content: center;
     }
-
     .nav-link {
-      padding: 0.45rem 0.85rem;
+      padding: 0.42rem 0.75rem;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
       font-weight: 500;
-      color: var(--ink-muted);
+      color: var(--charcoal);
       transition: all 0.18s ease;
+      white-space: nowrap;
     }
-
     .nav-link:hover, .nav-link.active {
       background: var(--surface-muted);
       color: var(--ink);
+    }
+    .nav-link-sale {
+      color: var(--danger-ink);
+      font-weight: 600;
     }
 
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.55rem;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.45rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.18s ease;
+    }
+    .icon-btn:hover {
+      background: var(--surface-muted);
+      border-color: #CFC7B7;
+    }
+    .icon-count {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
     }
 
     .role-pill {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.7rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0.25rem 0.65rem;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.6rem;
       border-radius: 999px;
       background: var(--surface-muted);
       border: 1px solid var(--border);
     }
 
+    .mobile-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Sub-nav for operations when logged in as staff */
+    .ops-strip {
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      padding: 0.45rem 1.5rem;
+    }
+    .ops-strip-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+    .ops-links {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .ops-link {
+      padding: 0.28rem 0.7rem;
+      border-radius: 6px;
+      font-weight: 600;
+      color: var(--charcoal);
+      transition: background 0.15s ease;
+    }
+    .ops-link:hover, .ops-link.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
     /* Container */
     .container {
       width: 100%;
-      max-width: 1320px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: 1.75rem 1.5rem 3rem;
+      padding: 1.75rem 1.5rem 3.5rem;
       flex: 1;
     }
 
@@ -168,47 +267,24 @@
       align-items: center;
       justify-content: center;
       gap: 0.45rem;
-      padding: 0.62rem 1.2rem;
+      padding: 0.65rem 1.25rem;
       border-radius: 8px;
-      font-size: 0.875rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
       transition: all 0.18s ease;
       line-height: 1.25;
       white-space: nowrap;
+      font-family: inherit;
     }
-
-    .btn-primary {
-      background: var(--ink);
-      color: #FFFFFF;
-    }
-    .btn-primary:hover {
-      background: #272522;
-      transform: translateY(-1px);
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #111111;
-      font-weight: 700;
-    }
-    .btn-accent:hover {
-      background: #C6AA6E;
-      transform: translateY(-1px);
-    }
-
-    .btn-outline {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border);
-    }
-    .btn-outline:hover {
-      background: var(--surface-muted);
-      border-color: #CFC7B7;
-    }
-
-    .btn-sm { padding: 0.42rem 0.82rem; font-size: 0.8rem; }
+    .btn-primary { background: var(--ink); color: #FFFFFF; }
+    .btn-primary:hover { background: #272522; transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color: #111111; font-weight: 700; }
+    .btn-accent:hover { background: #C6AA6E; transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-muted); border-color: #CFC7B7; }
+    .btn-sm { padding: 0.44rem 0.85rem; font-size: 0.8rem; }
 
     /* Cards & Grids */
     .card {
@@ -218,7 +294,6 @@
       padding: 1.4rem;
       box-shadow: var(--shadow);
     }
-
     .card-header {
       display: flex;
       justify-content: space-between;
@@ -227,28 +302,201 @@
       margin-bottom: 1.1rem;
       flex-wrap: wrap;
     }
-
     .card-title {
-      font-size: 1.08rem;
+      font-size: 1.1rem;
       font-weight: 700;
       letter-spacing: -0.015em;
     }
 
-    .grid {
-      display: grid;
-      gap: 1.15rem;
-    }
+    .grid { display: grid; gap: 1.2rem; }
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-    @media (max-width: 980px) {
-      .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Luxury Uniform Product Cards */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.35rem;
     }
-    @media (max-width: 680px) {
-      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .nav-inner { flex-direction: column; align-items: flex-start; }
-      .container { padding: 1.25rem 1rem 2.25rem; }
+    @media (max-width: 1180px) {
+      .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    }
+    @media (max-width: 540px) {
+      .product-grid { grid-template-columns: 1fr; }
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: #CFC6B4;
+    }
+
+    .product-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+    .product-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform 0.45s ease, opacity 0.3s ease;
+    }
+    .product-card:hover .product-media img.primary-img {
+      transform: scale(1.04);
+    }
+    .product-media img.hover-img {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+    .product-card:hover .product-media img.hover-img {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    .media-badges {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      z-index: 2;
+    }
+    .media-badge {
+      display: inline-block;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(17, 17, 17, 0.84);
+      color: #FAF8F4;
+      backdrop-filter: blur(4px);
+    }
+    .media-badge.sale { background: #B42318; color: #FFFFFF; }
+    .media-badge.new { background: #B89B5E; color: #111111; }
+
+    .wishlist-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 3;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .wishlist-btn:hover { transform: scale(1.08); background: #FFFFFF; }
+    .wishlist-btn.saved { color: #B42318; background: #FFF5F5; border-color: #FECACA; }
+
+    .product-body {
+      padding: 1rem 1.05rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .product-cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .product-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      margin-top: 0.28rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-title:hover { color: var(--accent-dark); }
+
+    .product-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+    .product-price {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .product-mrp {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .product-meta-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      color: var(--charcoal);
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+    .size-chips {
+      display: flex;
+      gap: 0.28rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .size-chip {
+      padding: 0.12rem 0.42rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--bg);
+    }
+
+    .product-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.45rem;
+      padding-top: 0.25rem;
     }
 
     /* KPI Stat Cards */
@@ -264,18 +512,10 @@
       flex-direction: column;
       justify-content: space-between;
     }
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
     .kpi-card.kpi-gold { border-top-color: var(--accent); }
     .kpi-card.kpi-danger { border-top-color: var(--danger-ink); }
-    .kpi-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
     .kpi-label {
       font-size: 0.74rem;
       text-transform: uppercase;
@@ -292,25 +532,21 @@
       border-radius: 999px;
     }
     .kpi-value {
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       font-weight: 700;
       margin-top: 0.45rem;
       letter-spacing: -0.025em;
       font-variant-numeric: tabular-nums;
       line-height: 1.15;
     }
-    .kpi-sub {
-      font-size: 0.81rem;
-      color: var(--ink-muted);
-      margin-top: 0.35rem;
-    }
+    .kpi-sub { font-size: 0.81rem; color: var(--ink-muted); margin-top: 0.35rem; }
 
     /* Badges */
     .badge {
       display: inline-block;
       padding: 0.2rem 0.6rem;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 600;
     }
     .badge-success { background: var(--success-bg); color: var(--success-ink); }
@@ -320,18 +556,11 @@
     .badge-neutral { background: var(--surface-muted); color: var(--ink); }
 
     /* Tables */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th {
       text-align: left;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--ink-muted);
@@ -340,26 +569,32 @@
       background: var(--bg);
       white-space: nowrap;
     }
-    td {
-      padding: 0.8rem 0.7rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
+    td { padding: 0.8rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
+
+    .thumb-sm {
+      width: 44px;
+      height: 56px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
 
     /* Forms */
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 0.85rem;
     }
     .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
     .form-group label {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--ink-muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
     input, select, textarea {
       width: 100%;
@@ -368,21 +603,13 @@
       border-radius: 8px;
       background: var(--surface);
       color: var(--ink);
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--ink);
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); }
 
     /* Flash Alerts */
-    .flash-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      margin-bottom: 1.25rem;
-    }
+    .flash-stack { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.25rem; }
     .flash {
       padding: 0.85rem 1.1rem;
       border-radius: 10px;
@@ -407,29 +634,52 @@
       margin-bottom: 1.5rem;
       flex-wrap: wrap;
     }
-    .page-title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; }
-    .page-subtitle { color: var(--ink-muted); font-size: 0.95rem; margin-top: 0.2rem; }
+    .page-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .page-subtitle { color: var(--ink-muted); font-size: 0.94rem; margin-top: 0.2rem; }
 
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
       background: var(--surface);
-      padding: 1.25rem 1.5rem;
+      padding: 1.5rem;
       font-size: 0.82rem;
       color: var(--ink-muted);
     }
     .footer-inner {
-      max-width: 1320px;
+      max-width: 1380px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    @media (max-width: 1060px) {
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+      }
+      .nav-links.open { display: flex; }
+      .nav-inner { flex-wrap: wrap; }
+      .mobile-toggle { display: inline-flex; }
+    }
+    @media (max-width: 980px) {
+      .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .container { padding: 1.25rem 1rem 2.5rem; }
+      .nav-right { gap: 0.4rem; }
     }
 
     .mt-1 { margin-top: 0.75rem; }
     .mt-2 { margin-top: 1.25rem; }
-    .mt-3 { margin-top: 1.75rem; }
+    .mt-3 { margin-top: 1.85rem; }
     .mb-1 { margin-bottom: 0.75rem; }
     .mb-2 { margin-bottom: 1.25rem; }
   </style>
@@ -439,10 +689,10 @@
   <div class="cloud-strip">
     <div>
       <span class="cloud-dot {% if aws_live %}live{% endif %}"></span>
-      <strong>StyleLane Retail Cloud</strong> &mdash; {{ "Live Production" if aws_live else "Active Operations" }}
+      <strong>STYLELANE &mdash; ZARA US CLOUD</strong> &nbsp;&bull;&nbsp; {{ "AWS Live Operations" if aws_live else "Complimentary Delivery Over \u20b92,999.00 & Reserve In-Store" }}
     </div>
     <div>
-      Zara US Retail Catalog &nbsp;&bull;&nbsp; Currency: <strong>INR (&#8377;)</strong>
+      Currency: <strong>INR (&#8377;)</strong> &nbsp;|&nbsp; <a href="{{ url_for('shop') }}" style="text-decoration:underline;">Shop All Collections</a>
     </div>
   </div>
 
@@ -450,41 +700,73 @@
     <div class="nav-inner">
       <a href="{{ url_for('index') }}" class="brand">
         <span class="brand-mark">SL</span>
-        <span>StyleLane</span>
+        <span class="brand-text">
+          <span class="brand-title">StyleLane</span>
+          <span class="brand-sub">Zara US Atelier</span>
+        </span>
       </a>
 
-      <nav class="nav-links">
-        <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Overview</a>
-        {% if current_user %}
-          {% if current_user.role in ('customer', 'admin') %}
-            <a href="{{ url_for('customer_dashboard') }}" class="nav-link {% if request.endpoint == 'customer_dashboard' %}active{% endif %}">Storefront</a>
-          {% endif %}
-          {% if current_user.role in ('store_manager', 'admin') %}
-            <a href="{{ url_for('manager_dashboard') }}" class="nav-link {% if request.endpoint == 'manager_dashboard' %}active{% endif %}">
-              Store Manager {% if open_alert_count > 0 %}<span class="badge badge-danger">{{ open_alert_count }}</span>{% endif %}
-            </a>
-            <a href="{{ url_for('reports') }}" class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">Zara US Reports</a>
-          {% endif %}
-          {% if current_user.role in ('vendor', 'admin') %}
-            <a href="{{ url_for('vendor_dashboard') }}" class="nav-link {% if request.endpoint == 'vendor_dashboard' %}active{% endif %}">Vendor Supply</a>
-          {% endif %}
-          {% if current_user.role == 'admin' %}
-            <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Admin &amp; AWS</a>
-          {% endif %}
-        {% endif %}
+      <button type="button" class="mobile-toggle" onclick="document.getElementById('main-nav-links').classList.toggle('open')">
+        &#9776; Menu
+      </button>
+
+      <nav id="main-nav-links" class="nav-links">
+        <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('shop', category='Women') }}" class="nav-link {% if request.args.get('category') == 'Women' %}active{% endif %}">Women</a>
+        <a href="{{ url_for('shop', category='Men') }}" class="nav-link {% if request.args.get('category') == 'Men' %}active{% endif %}">Men</a>
+        <a href="{{ url_for('shop', category='Kids') }}" class="nav-link {% if request.args.get('category') == 'Kids' %}active{% endif %}">Kids</a>
+        <a href="{{ url_for('shop', category='Shoes') }}" class="nav-link {% if request.args.get('category') == 'Shoes' %}active{% endif %}">Shoes</a>
+        <a href="{{ url_for('shop', category='Bags') }}" class="nav-link {% if request.args.get('category') == 'Bags' %}active{% endif %}">Bags</a>
+        <a href="{{ url_for('shop', category='Accessories') }}" class="nav-link {% if request.args.get('category') == 'Accessories' %}active{% endif %}">Accessories</a>
+        <a href="{{ url_for('shop', category='New Arrivals') }}" class="nav-link {% if request.args.get('category') == 'New Arrivals' %}active{% endif %}">New Arrivals</a>
+        <a href="{{ url_for('shop', category='Sale') }}" class="nav-link nav-link-sale {% if request.args.get('category') == 'Sale' %}active{% endif %}">Sale</a>
       </nav>
 
       <div class="nav-right">
+        <a href="{{ url_for('view_wishlist') }}" class="icon-btn" title="Wishlist">
+          <span>&#9825;</span>
+          <span class="icon-count" id="nav-wishlist-count">{{ wishlist_count }}</span>
+        </a>
+        <a href="{{ url_for('view_cart') }}" class="icon-btn" title="Shopping Bag">
+          <span>Bag</span>
+          <span class="icon-count" id="nav-cart-count">{{ cart_count }}</span>
+        </a>
         {% if current_user %}
-          <span class="role-pill">{{ current_user.role.replace('_', ' ') }}</span>
-          <span style="font-size: 0.86rem; font-weight: 500;">{{ current_user.name }}</span>
-          <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Sign Out</a>
+          <a href="{{ url_for('dashboard_router') }}" class="btn btn-outline btn-sm">{{ current_user.role.replace('_', ' ').title() }}</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-primary btn-sm">Sign Out</a>
         {% else %}
           <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Sign In</a>
         {% endif %}
       </div>
     </div>
   </header>
+
+  {% if current_user %}
+  <div class="ops-strip">
+    <div class="ops-strip-inner">
+      <div>
+        Signed in as <strong>{{ current_user.name }}</strong> <span class="role-pill">{{ current_user.role.replace('_', ' ') }}</span>
+      </div>
+      <div class="ops-links">
+        {% if current_user.role in ('customer', 'admin') %}
+          <a href="{{ url_for('customer_dashboard') }}" class="ops-link {% if request.endpoint == 'customer_dashboard' %}active{% endif %}">Customer Portal</a>
+        {% endif %}
+        {% if current_user.role in ('store_manager', 'admin') %}
+          <a href="{{ url_for('manager_dashboard') }}" class="ops-link {% if request.endpoint == 'manager_dashboard' %}active{% endif %}">
+            Store Manager {% if open_alert_count > 0 %}<span class="badge badge-danger">{{ open_alert_count }}</span>{% endif %}
+          </a>
+          <a href="{{ url_for('reports') }}" class="ops-link {% if request.endpoint == 'reports' %}active{% endif %}">Reports</a>
+        {% endif %}
+        {% if current_user.role in ('vendor', 'admin') %}
+          <a href="{{ url_for('vendor_dashboard') }}" class="ops-link {% if request.endpoint == 'vendor_dashboard' %}active{% endif %}">Vendor Portal</a>
+        {% endif %}
+        {% if current_user.role == 'admin' %}
+          <a href="{{ url_for('admin_dashboard') }}" class="ops-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Admin &amp; AWS</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
 
   <main class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -505,12 +787,26 @@
 
   <footer>
     <div class="footer-inner">
-      <div>&copy; 2026 StyleLane Enterprise Retail Inventory Platform.</div>
-      <div>System Status: <a href="{{ url_for('health_check') }}" style="text-decoration: underline;">Operational</a></div>
+      <div><strong>STYLELANE</strong> &copy; 2026 &mdash; Zara US Luxury Fashion Storefront &amp; Enterprise Cloud Inventory.</div>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <a href="{{ url_for('shop') }}">Collections</a>
+        <a href="{{ url_for('view_cart') }}">Shopping Bag</a>
+        <a href="{{ url_for('view_wishlist') }}">Wishlist</a>
+        <a href="{{ url_for('login') }}">Workspace Login</a>
+        <a href="{{ url_for('health_check') }}">System Health</a>
+      </div>
     </div>
   </footer>
 
   <script>
+    function handleImgFallback(img, label) {
+      if (img.dataset.fallbackApplied === "1") return;
+      img.dataset.fallbackApplied = "1";
+      const safeLabel = (label || "StyleLane Atelier").replace(/[<>&"']/g, "");
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#F3EFE7"/><rect x="36" y="36" width="528" height="728" fill="none" stroke="#B89B5E" stroke-width="2"/><text x="300" y="370" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#111111" letter-spacing="6">STYLELANE</text><text x="300" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#66625B">' + safeLabel + '</text></svg>';
+      img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
     function filterTableRows(inputId, tableId) {
       const q = (document.getElementById(inputId)?.value || "").toLowerCase();
       const rows = document.querySelectorAll("#" + tableId + " tbody tr");
@@ -518,6 +814,25 @@
         const text = row.innerText.toLowerCase();
         row.style.display = text.includes(q) ? "" : "none";
       });
+    }
+
+    async function toggleWishlistAjax(btn, inventoryId) {
+      try {
+        const res = await fetch("/wishlist/toggle/" + encodeURIComponent(inventoryId), {
+          method: "POST",
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        btn.classList.toggle("saved", Boolean(data.saved));
+        btn.innerHTML = data.saved ? "&#9829;" : "&#9825;";
+        const badge = document.getElementById("nav-wishlist-count");
+        if (badge && typeof data.count === "number") {
+          badge.textContent = data.count;
+        }
+      } catch (err) {
+        console.error("Wishlist update error:", err);
+      }
     }
   </script>
   {% block extra_js %}{% endblock %}
